@@ -1,0 +1,55 @@
+using System;
+
+namespace DiscordAutoposter.Data
+{
+    public class AccountRecord
+    {
+        public int Id { get; set; }
+        public string Token { get; set; }
+        public string Name { get; set; }
+        public string UserId { get; set; }
+    }
+
+    public class MessageJobRecord
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public int AccountId { get; set; }
+        public string ServerId { get; set; }
+        public string ServerName { get; set; }
+        public string ChannelId { get; set; }
+        public string ChannelName { get; set; }
+        public string Content { get; set; }
+        public int IntervalSeconds { get; set; } = 60;
+        public bool AutoStart { get; set; }
+        public bool DeleteAfterNext { get; set; }
+    }
+
+    public class SearchJobRecord
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public int AccountId { get; set; }
+        public string ServerId { get; set; }
+        public string ServerName { get; set; }
+        public string ChannelId { get; set; }
+        public string ChannelName { get; set; }
+        public string Keywords { get; set; }
+        public string IgnoreList { get; set; }
+        public bool AutoStart { get; set; }
+    }
+
+    public class AppSettings
+    {
+        public bool AutoStartWithSystem { get; set; }
+        public bool DesktopNotifyMessages { get; set; } = true;
+        public bool DesktopNotifySearch { get; set; } = true;
+        public bool ShowFullSearchText { get; set; } = true;
+    }
+
+    public class LogEntry
+    {
+        public DateTime Time { get; set; }
+        public string Text { get; set; }
+    }
+}

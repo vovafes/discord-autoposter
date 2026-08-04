@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiscordAutoposter.ViewModels"
+             x:Class="DiscordAutoposter.Views.LogsView"
+             x:DataType="vm:LogsViewModel">
+
+    <Grid ColumnDefinitions="*,*">
+        <DockPanel Grid.Column="0" Margin="0,0,8,0">
+            <TextBlock DockPanel.Dock="Top" Text="Autoposter log" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <Border Background="#1b1b1f" CornerRadius="8" Padding="10">
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding MessageLogs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding}" FontFamily="Consolas,Menlo,monospace" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </DockPanel>
+
+        <DockPanel Grid.Column="1" Margin="8,0,0,0">
+            <TextBlock DockPanel.Dock="Top" Text="Search log" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <Border Background="#1b1b1f" CornerRadius="8" Padding="10">
+                <ScrollViewer>
+                    <ItemsControl ItemsSource="{Binding SearchLogs}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <TextBlock Text="{Binding}" FontFamily="Consolas,Menlo,monospace" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

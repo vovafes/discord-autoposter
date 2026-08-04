@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiscordAutoposter.ViewModels"
+             x:Class="DiscordAutoposter.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+
+    <StackPanel Spacing="14" MaxWidth="480" HorizontalAlignment="Left">
+        <CheckBox Content="Show desktop notifications for autoposter errors" IsChecked="{Binding DesktopNotifyMessages}" />
+        <CheckBox Content="Show desktop notifications for search matches" IsChecked="{Binding DesktopNotifySearch}" />
+        <CheckBox Content="Show full message text in the search log" IsChecked="{Binding ShowFullSearchText}" />
+
+        <Border Background="#232327" CornerRadius="8" Padding="14" Margin="0,16,0,0">
+            <StackPanel Spacing="4">
+                <TextBlock Text="Data folder" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding DataFolder}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+                <TextBlock Text="Accounts, jobs and the local database are stored here." FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DiscordAutoposter.ViewModels"
+             x:Class="DiscordAutoposter.Views.SearchView"
+             x:DataType="vm:SearchViewModel">
+
+    <Grid ColumnDefinitions="*,340">
+        <ScrollViewer Grid.Column="0" Margin="0,0,16,0">
+            <ItemsControl ItemsSource="{Binding Jobs}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SearchJobItemViewModel">
+                        <Border Background="#232327" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="*,Auto,Auto">
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding Destination}" FontSize="12" Opacity="0.7" />
+                                    </StackPanel>
+                                    <Button Grid.Column="1"
+                                            Content="{Binding IsRunning, Converter={x:Static vm:BoolToStartStopConverter.Instance}}"
+                                            Command="{Binding $parent[UserControl].DataContext.ToggleJobCommand}" CommandParameter="{Binding}" />
+                                    <Button Grid.Column="2" Content="Delete" Margin="8,0,0,0"
+                                            Command="{Binding $parent[UserControl].DataContext.DeleteJobCommand}" CommandParameter="{Binding}" />
+                                </Grid>
+                                <ItemsControl ItemsSource="{Binding Matches}" Margin="0,8,0,0" MaxHeight="140">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{Binding}" FontSize="11" Opacity="0.75" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Border Grid.Column="1" Background="#232327" CornerRadius="8" Padding="14">
+            <StackPanel Spacing="8">
+                <TextBlock Text="New search job" FontWeight="SemiBold" />
+
+                <TextBlock Text="Account" FontSize="12" Opacity="0.7" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberBinding="{Binding Name}" />
+
+                <TextBlock Text="Server" FontSize="12" Opacity="0.7" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" DisplayMemberBinding="{Binding Name}" />
+
+                <TextBlock Text="Channel" FontSize="12" Opacity="0.7" />
+                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberBinding="{Binding DisplayName}" />
+
+                <TextBlock Text="Job name (optional)" FontSize="12" Opacity="0.7" />
+                <TextBox Text="{Binding NewJobName}" />
+
+                <TextBlock Text="Keywords (comma separated, empty = everything)" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                <TextBox Text="{Binding NewJobKeywords}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" />
+
+                <TextBlock Text="Ignore list (comma separated)" FontSize="12" Opacity="0.7" />
+                <TextBox Text="{Binding NewJobIgnoreList}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" />
+
+                <Button Content="Create job" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
+                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,9 +1,36 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:vm="using:DiscordAutoposter.ViewModels"
         x:Class="DiscordAutoposter.MainWindow"
-        Title="DiscordAutoposter">
-    Welcome to Avalonia!
+        x:DataType="vm:MainWindowViewModel"
+        Icon="/Assets/app-icon.ico"
+        Title="Discord Autoposter"
+        Width="1100" Height="680"
+        MinWidth="820" MinHeight="520">
+
+    <Grid ColumnDefinitions="220,*">
+        <Border Grid.Column="0" Background="#1b1b1f">
+            <DockPanel Margin="12">
+                <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="4,4,4,16">
+                    <TextBlock Text="Discord Autoposter" FontSize="18" FontWeight="Bold" />
+                    <TextBlock Text="{Binding VersionText}" FontSize="11" Opacity="0.6" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <Button Content="Accounts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowAccountsCommand}" />
+                    <Button Content="Autoposter" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowMessagesCommand}" />
+                    <Button Content="Search" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowSearchCommand}" />
+                    <Button Content="Logs" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowLogsCommand}" />
+                    <Button Content="Settings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowSettingsCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Padding="20,14" BorderThickness="0,0,0,1" BorderBrush="#2a2a2e">
+                <TextBlock Text="{Binding CurrentPageName}" FontSize="20" FontWeight="SemiBold" />
+            </Border>
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="20" />
+        </Grid>
+    </Grid>
 </Window>
