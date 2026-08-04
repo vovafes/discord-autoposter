@@ -48,8 +48,10 @@ namespace DiscordAutoposter.Data
                 ChannelId TEXT, ChannelName TEXT,
                 Content TEXT,
                 IntervalSeconds INTEGER NOT NULL DEFAULT 60,
-                AutoStart INTEGER NOT NULL DEFAULT 0
+                AutoStart INTEGER NOT NULL DEFAULT 0,
+                AttachmentPaths TEXT NOT NULL DEFAULT ''
             )");
+            EnsureColumn(connection, "MessageJobs", "AttachmentPaths", "TEXT NOT NULL DEFAULT ''");
 
             Exec(connection, @"CREATE TABLE IF NOT EXISTS SearchJobs (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -83,6 +85,25 @@ namespace DiscordAutoposter.Data
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = sql;
             command.ExecuteNonQuery();
+        }
+
+        // SQLite has no "ADD COLUMN IF NOT EXISTS", so existing databases from
+        // older versions of the app are migrated by checking PRAGMA table_info first.
+        private static void EnsureColumn(SqliteConnection connection, string table, string column, string columnDefinition)
+        {
+            using (SqliteCommand check = connection.CreateCommand())
+            {
+                check.CommandText = $"PRAGMA table_info({table})";
+                using SqliteDataReader reader = check.ExecuteReader();
+                while (reader.Read())
+                {
+                    if (string.Equals(reader.GetString(1), column, System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        return;
+                    }
+                }
+            }
+            Exec(connection, $"ALTER TABLE {table} ADD COLUMN {column} {columnDefinition}");
         }
 
         // ---- Accounts ----
@@ -146,7 +167,7 @@ namespace DiscordAutoposter.Data
             var result = new List<MessageJobRecord>();
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content, IntervalSeconds, AutoStart FROM MessageJobs";
+            command.CommandText = "SELECT Id, Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content, IntervalSeconds, AutoStart, AttachmentPaths FROM MessageJobs";
             using SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
@@ -162,6 +183,7 @@ namespace DiscordAutoposter.Data
                     Content = reader.IsDBNull(7) ? "" : reader.GetString(7),
                     IntervalSeconds = reader.GetInt32(8),
                     AutoStart = reader.GetInt32(9) != 0,
+                    AttachmentPaths = reader.IsDBNull(10) ? "" : reader.GetString(10),
                 });
             }
             return result;
@@ -174,8 +196,8 @@ namespace DiscordAutoposter.Data
             if (job.Id == 0)
             {
                 command.CommandText = @"INSERT INTO MessageJobs
-                    (Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content, IntervalSeconds, AutoStart)
-                    VALUES (@name, @accountId, @serverId, @serverName, @channelId, @channelName, @content, @interval, @autoStart);
+                    (Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content, IntervalSeconds, AutoStart, AttachmentPaths)
+                    VALUES (@name, @accountId, @serverId, @serverName, @channelId, @channelName, @content, @interval, @autoStart, @attachments);
                     SELECT last_insert_rowid();";
             }
             else
@@ -183,7 +205,7 @@ namespace DiscordAutoposter.Data
                 command.CommandText = @"UPDATE MessageJobs SET
                     Name=@name, AccountId=@accountId, ServerId=@serverId, ServerName=@serverName,
                     ChannelId=@channelId, ChannelName=@channelName, Content=@content,
-                    IntervalSeconds=@interval, AutoStart=@autoStart WHERE Id=@id";
+                    IntervalSeconds=@interval, AutoStart=@autoStart, AttachmentPaths=@attachments WHERE Id=@id";
                 command.Parameters.AddWithValue("@id", job.Id);
             }
             command.Parameters.AddWithValue("@name", job.Name ?? "");
@@ -195,6 +217,7 @@ namespace DiscordAutoposter.Data
             command.Parameters.AddWithValue("@content", job.Content ?? "");
             command.Parameters.AddWithValue("@interval", job.IntervalSeconds);
             command.Parameters.AddWithValue("@autoStart", job.AutoStart ? 1 : 0);
+            command.Parameters.AddWithValue("@attachments", job.AttachmentPaths ?? "");
 
             if (job.Id == 0)
             {

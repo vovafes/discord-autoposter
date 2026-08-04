@@ -92,7 +92,10 @@ namespace DiscordAutoposter.Services
                 repeat++;
                 try
                 {
-                    int statusCode = await control.SendMessage(job.ServerId, job.ChannelId, job.Content);
+                    string[] attachments = job.GetAttachmentPathsArray();
+                    int statusCode = attachments.Length > 0
+                        ? await control.SendMessageWithFiles(job.ServerId, job.ChannelId, job.Content, attachments.ToList())
+                        : await control.SendMessage(job.ServerId, job.ChannelId, job.Content);
                     Log(false, job.Id, $"[{DateTime.Now:HH:mm:ss}] {control.GetErrorText(statusCode, repeat)}");
 
                     if (statusCode == 429)

@@ -23,6 +23,14 @@ namespace DiscordAutoposter.Data
         public int IntervalSeconds { get; set; } = 60;
         public bool AutoStart { get; set; }
         public bool DeleteAfterNext { get; set; }
+
+        // Absolute file paths to attach (images, etc.), separated by "|".
+        public string AttachmentPaths { get; set; } = "";
+
+        public string[] GetAttachmentPathsArray() =>
+            string.IsNullOrEmpty(AttachmentPaths)
+                ? Array.Empty<string>()
+                : AttachmentPaths.Split('|', StringSplitOptions.RemoveEmptyEntries);
     }
 
     public class SearchJobRecord

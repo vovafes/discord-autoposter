@@ -1,36 +1,82 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:DiscordAutoposter.ViewModels"
+        xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
         x:Class="DiscordAutoposter.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/app-icon.ico"
         Title="Discord Autoposter"
-        Width="1100" Height="680"
-        MinWidth="820" MinHeight="520">
+        Width="1150" Height="700"
+        MinWidth="860" MinHeight="540">
 
-    <Grid ColumnDefinitions="220,*">
-        <Border Grid.Column="0" Background="#1b1b1f">
-            <DockPanel Margin="12">
-                <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="4,4,4,16">
-                    <TextBlock Text="Discord Autoposter" FontSize="18" FontWeight="Bold" />
-                    <TextBlock Text="{Binding VersionText}" FontSize="11" Opacity="0.6" />
+    <Window.Resources>
+        <x:Double x:Key="NavIconSize">20</x:Double>
+    </Window.Resources>
+
+    <Window.Styles>
+        <Style Selector="Button.nav">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2a2a35" />
+        </Style>
+    </Window.Styles>
+
+    <Grid ColumnDefinitions="240,*">
+        <Border Grid.Column="0" Background="#17171c">
+            <DockPanel Margin="10">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,10,8,22">
+                    <materialIcons:MaterialIcon Kind="Forum" Width="28" Height="28" Foreground="#7289DA" />
+                    <StackPanel>
+                        <TextBlock Text="Discord Autoposter" FontSize="16" FontWeight="Bold" />
+                        <TextBlock Text="{Binding VersionText}" FontSize="11" Opacity="0.55" />
+                    </StackPanel>
                 </StackPanel>
 
-                <StackPanel Spacing="4">
-                    <Button Content="Accounts" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowAccountsCommand}" />
-                    <Button Content="Autoposter" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowMessagesCommand}" />
-                    <Button Content="Search" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowSearchCommand}" />
-                    <Button Content="Logs" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowLogsCommand}" />
-                    <Button Content="Settings" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Command="{Binding ShowSettingsCommand}" />
+                <StackPanel>
+                    <Button Classes="nav" Command="{Binding ShowAccountsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <materialIcons:MaterialIcon Kind="AccountMultiple" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
+                            <TextBlock Text="Accounts" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Command="{Binding ShowMessagesCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <materialIcons:MaterialIcon Kind="SendVariant" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
+                            <TextBlock Text="Autoposter" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Command="{Binding ShowSearchCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <materialIcons:MaterialIcon Kind="MagnifyScan" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
+                            <TextBlock Text="Search" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Command="{Binding ShowLogsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <materialIcons:MaterialIcon Kind="TextBoxMultipleOutline" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
+                            <TextBlock Text="Logs" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="nav" Command="{Binding ShowSettingsCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <materialIcons:MaterialIcon Kind="Cogs" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
+                            <TextBlock Text="Settings" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </DockPanel>
         </Border>
 
         <Grid Grid.Column="1" RowDefinitions="Auto,*">
-            <Border Grid.Row="0" Padding="20,14" BorderThickness="0,0,0,1" BorderBrush="#2a2a2e">
-                <TextBlock Text="{Binding CurrentPageName}" FontSize="20" FontWeight="SemiBold" />
+            <Border Grid.Row="0" Padding="24,16" BorderThickness="0,0,0,1" BorderBrush="#26262c">
+                <TextBlock Text="{Binding CurrentPageName}" FontSize="21" FontWeight="SemiBold" />
             </Border>
-            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="20" />
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="24" />
         </Grid>
     </Grid>
 </Window>

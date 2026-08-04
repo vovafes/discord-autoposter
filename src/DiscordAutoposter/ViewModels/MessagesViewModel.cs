@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,6 +17,8 @@ namespace DiscordAutoposter.ViewModels
         public string Name => Record.Name;
         public string Destination => $"{Record.ServerName} / #{Record.ChannelName}";
         public int IntervalSeconds => Record.IntervalSeconds;
+        public int AttachmentCount => Record.GetAttachmentPathsArray().Length;
+        public bool HasAttachments => AttachmentCount > 0;
 
         [ObservableProperty]
         private bool isRunning;
@@ -39,6 +42,7 @@ namespace DiscordAutoposter.ViewModels
         public ObservableCollection<MessageJobItemViewModel> Jobs { get; } = new ObservableCollection<MessageJobItemViewModel>();
         public ObservableCollection<Server> Servers { get; } = new ObservableCollection<Server>();
         public ObservableCollection<ChannelOption> Channels { get; } = new ObservableCollection<ChannelOption>();
+        public ObservableCollection<string> NewJobAttachments { get; } = new ObservableCollection<string>();
 
         [ObservableProperty]
         private AccountItemViewModel selectedAccount;
@@ -151,13 +155,32 @@ namespace DiscordAutoposter.ViewModels
                 ChannelName = SelectedChannel.ChannelName,
                 Content = NewJobContent,
                 IntervalSeconds = NewJobIntervalSeconds <= 0 ? 60 : NewJobIntervalSeconds,
+                AttachmentPaths = string.Join("|", NewJobAttachments),
             };
             db.SaveMessageJob(record);
             Jobs.Add(new MessageJobItemViewModel(record));
 
             NewJobName = "";
             NewJobContent = "";
+            NewJobAttachments.Clear();
             StatusMessage = "Job created.";
+        }
+
+        public void AddAttachmentPaths(IEnumerable<string> paths)
+        {
+            foreach (string path in paths)
+            {
+                if (!string.IsNullOrWhiteSpace(path) && !NewJobAttachments.Contains(path))
+                {
+                    NewJobAttachments.Add(path);
+                }
+            }
+        }
+
+        [RelayCommand]
+        private void RemoveAttachment(string path)
+        {
+            NewJobAttachments.Remove(path);
         }
 
         [RelayCommand]
