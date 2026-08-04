@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscordAutoposter.Data;
+using DiscordAutoposter.Localization;
 using DiscordAutoposter.Services;
 
 namespace DiscordAutoposter.ViewModels
@@ -52,14 +53,14 @@ namespace DiscordAutoposter.ViewModels
         public async Task LoadAsync()
         {
             IsBusy = true;
-            StatusMessage = "Loading accounts...";
+            StatusMessage = LocalizationManager.Get("accounts_loading");
             Accounts.Clear();
             var records = await accountsService.LoadAllAsync();
             foreach (var record in records)
             {
                 Accounts.Add(new AccountItemViewModel(record));
             }
-            StatusMessage = Accounts.Count == 0 ? "No accounts yet — add a Discord token below." : "";
+            StatusMessage = Accounts.Count == 0 ? LocalizationManager.Get("accounts_none_yet") : "";
             IsBusy = false;
         }
 
@@ -71,13 +72,13 @@ namespace DiscordAutoposter.ViewModels
                 return;
             }
             IsBusy = true;
-            StatusMessage = "Checking token with Discord...";
+            StatusMessage = LocalizationManager.Get("accounts_checking_token");
             try
             {
                 AccountRecord record = await accountsService.AddAsync(NewToken.Trim());
                 Accounts.Add(new AccountItemViewModel(record));
                 NewToken = "";
-                StatusMessage = $"Added account: {record.Name}";
+                StatusMessage = string.Format(LocalizationManager.Get("accounts_added"), record.Name);
             }
             catch (Exception ex)
             {

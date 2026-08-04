@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
+using DiscordAutoposter.Localization;
 
 namespace DiscordAutoposter.ViewModels
 {
@@ -10,7 +11,7 @@ namespace DiscordAutoposter.ViewModels
 
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return value is true ? "Stop" : "Start";
+            return value is true ? LocalizationManager.Get("job_stop") : LocalizationManager.Get("job_start");
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

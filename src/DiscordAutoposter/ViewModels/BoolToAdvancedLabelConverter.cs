@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using Avalonia.Data.Converters;
+using DiscordAutoposter.Localization;
 
 namespace DiscordAutoposter.ViewModels
 {
@@ -10,7 +11,7 @@ namespace DiscordAutoposter.ViewModels
 
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return value is true ? "▲ Hide advanced options (delays, limits, schedule)" : "▼ Advanced options (delays, limits, schedule)";
+            return value is true ? LocalizationManager.Get("messages_advanced_hide") : LocalizationManager.Get("messages_advanced_show");
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

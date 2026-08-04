@@ -86,13 +86,14 @@ namespace DiscordAutoposter.Data
                 DesktopNotifySearch INTEGER NOT NULL DEFAULT 1,
                 ShowFullSearchText INTEGER NOT NULL DEFAULT 1
             )");
+            EnsureColumn(connection, "Settings", "Language", "TEXT NOT NULL DEFAULT 'en-US'");
 
             using SqliteCommand check = connection.CreateCommand();
             check.CommandText = "SELECT COUNT(*) FROM Settings";
             long count = (long)check.ExecuteScalar();
             if (count == 0)
             {
-                Exec(connection, "INSERT INTO Settings (AutoStartWithSystem, DesktopNotifyMessages, DesktopNotifySearch, ShowFullSearchText) VALUES (0, 1, 1, 1)");
+                Exec(connection, "INSERT INTO Settings (AutoStartWithSystem, DesktopNotifyMessages, DesktopNotifySearch, ShowFullSearchText, Language) VALUES (0, 1, 1, 1, 'en-US')");
             }
         }
 
@@ -402,7 +403,7 @@ namespace DiscordAutoposter.Data
         {
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT AutoStartWithSystem, DesktopNotifyMessages, DesktopNotifySearch, ShowFullSearchText FROM Settings LIMIT 1";
+            command.CommandText = "SELECT AutoStartWithSystem, DesktopNotifyMessages, DesktopNotifySearch, ShowFullSearchText, Language FROM Settings LIMIT 1";
             using SqliteDataReader reader = command.ExecuteReader();
             if (reader.Read())
             {
@@ -412,6 +413,7 @@ namespace DiscordAutoposter.Data
                     DesktopNotifyMessages = reader.GetInt32(1) != 0,
                     DesktopNotifySearch = reader.GetInt32(2) != 0,
                     ShowFullSearchText = reader.GetInt32(3) != 0,
+                    Language = reader.IsDBNull(4) || string.IsNullOrEmpty(reader.GetString(4)) ? "en-US" : reader.GetString(4),
                 };
             }
             return new AppSettings();
@@ -422,11 +424,12 @@ namespace DiscordAutoposter.Data
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
             command.CommandText = @"UPDATE Settings SET
-                AutoStartWithSystem=@a, DesktopNotifyMessages=@m, DesktopNotifySearch=@s, ShowFullSearchText=@f";
+                AutoStartWithSystem=@a, DesktopNotifyMessages=@m, DesktopNotifySearch=@s, ShowFullSearchText=@f, Language=@l";
             command.Parameters.AddWithValue("@a", settings.AutoStartWithSystem ? 1 : 0);
             command.Parameters.AddWithValue("@m", settings.DesktopNotifyMessages ? 1 : 0);
             command.Parameters.AddWithValue("@s", settings.DesktopNotifySearch ? 1 : 0);
             command.Parameters.AddWithValue("@f", settings.ShowFullSearchText ? 1 : 0);
+            command.Parameters.AddWithValue("@l", settings.Language ?? "en-US");
             command.ExecuteNonQuery();
         }
     }

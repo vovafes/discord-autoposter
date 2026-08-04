@@ -1,5 +1,8 @@
+using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiscordAutoposter.Data;
+using DiscordAutoposter.Localization;
 
 namespace DiscordAutoposter.ViewModels
 {
@@ -17,6 +20,11 @@ namespace DiscordAutoposter.ViewModels
         [ObservableProperty]
         private bool showFullSearchText;
 
+        [ObservableProperty]
+        private LanguageOption selectedLanguage;
+
+        public IReadOnlyList<LanguageOption> Languages => LocalizationManager.Languages;
+
         public string DataFolder => AppDatabase.DataFolder;
 
         public SettingsViewModel(AppDatabase db)
@@ -27,12 +35,21 @@ namespace DiscordAutoposter.ViewModels
             DesktopNotifyMessages = settings.DesktopNotifyMessages;
             DesktopNotifySearch = settings.DesktopNotifySearch;
             ShowFullSearchText = settings.ShowFullSearchText;
+            SelectedLanguage = LocalizationManager.Languages.FirstOrDefault(l => l.Code == settings.Language)
+                ?? LocalizationManager.Languages[0];
             loading = false;
         }
 
         partial void OnDesktopNotifyMessagesChanged(bool value) => Save();
         partial void OnDesktopNotifySearchChanged(bool value) => Save();
         partial void OnShowFullSearchTextChanged(bool value) => Save();
+
+        partial void OnSelectedLanguageChanged(LanguageOption value)
+        {
+            if (value == null) return;
+            LocalizationManager.SetLanguage(value.Code);
+            Save();
+        }
 
         private void Save()
         {
@@ -42,6 +59,7 @@ namespace DiscordAutoposter.ViewModels
                 DesktopNotifyMessages = DesktopNotifyMessages,
                 DesktopNotifySearch = DesktopNotifySearch,
                 ShowFullSearchText = ShowFullSearchText,
+                Language = SelectedLanguage?.Code ?? "en-US",
             });
         }
     }

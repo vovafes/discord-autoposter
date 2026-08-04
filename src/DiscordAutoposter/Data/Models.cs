@@ -76,6 +76,7 @@ namespace DiscordAutoposter.Data
         public bool DesktopNotifyMessages { get; set; } = true;
         public bool DesktopNotifySearch { get; set; } = true;
         public bool ShowFullSearchText { get; set; } = true;
+        public string Language { get; set; } = "en-US";
     }
 
     public class LogEntry

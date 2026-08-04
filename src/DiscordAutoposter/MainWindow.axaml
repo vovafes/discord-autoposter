@@ -41,31 +41,31 @@
                     <Button Classes="nav" Command="{Binding ShowAccountsCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="AccountMultiple" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
-                            <TextBlock Text="Accounts" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource nav_accounts}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Classes="nav" Command="{Binding ShowMessagesCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="SendVariant" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
-                            <TextBlock Text="Autoposter" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource nav_autoposter}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Classes="nav" Command="{Binding ShowSearchCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="MagnifyScan" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
-                            <TextBlock Text="Search" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource nav_search}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Classes="nav" Command="{Binding ShowLogsCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="TextBoxMultipleOutline" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
-                            <TextBlock Text="Logs" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource nav_logs}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                     <Button Classes="nav" Command="{Binding ShowSettingsCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="Cogs" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
-                            <TextBlock Text="Settings" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource nav_settings}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>

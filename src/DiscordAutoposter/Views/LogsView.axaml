@@ -6,7 +6,7 @@
 
     <Grid ColumnDefinitions="*,*">
         <DockPanel Grid.Column="0" Margin="0,0,8,0">
-            <TextBlock DockPanel.Dock="Top" Text="Autoposter log" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <TextBlock DockPanel.Dock="Top" Text="{DynamicResource logs_autoposter_title}" FontWeight="SemiBold" Margin="0,0,0,8" />
             <Border Background="#1b1b1f" CornerRadius="8" Padding="10">
                 <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding MessageLogs}">
@@ -21,7 +21,7 @@
         </DockPanel>
 
         <DockPanel Grid.Column="1" Margin="8,0,0,0">
-            <TextBlock DockPanel.Dock="Top" Text="Search log" FontWeight="SemiBold" Margin="0,0,0,8" />
+            <TextBlock DockPanel.Dock="Top" Text="{DynamicResource logs_search_title}" FontWeight="SemiBold" Margin="0,0,0,8" />
             <Border Background="#1b1b1f" CornerRadius="8" Padding="10">
                 <ScrollViewer>
                     <ItemsControl ItemsSource="{Binding SearchLogs}">

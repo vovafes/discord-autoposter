@@ -19,7 +19,7 @@
                                     <Button Grid.Column="1"
                                             Content="{Binding IsRunning, Converter={x:Static vm:BoolToStartStopConverter.Instance}}"
                                             Command="{Binding $parent[UserControl].DataContext.ToggleJobCommand}" CommandParameter="{Binding}" />
-                                    <Button Grid.Column="2" Content="Delete" Margin="8,0,0,0"
+                                    <Button Grid.Column="2" Content="{DynamicResource job_delete}" Margin="8,0,0,0"
                                             Command="{Binding $parent[UserControl].DataContext.DeleteJobCommand}" CommandParameter="{Binding}" />
                                 </Grid>
                                 <ItemsControl ItemsSource="{Binding Matches}" Margin="0,8,0,0" MaxHeight="140">
@@ -38,27 +38,27 @@
 
         <Border Grid.Column="1" Background="#232327" CornerRadius="8" Padding="14">
             <StackPanel Spacing="8">
-                <TextBlock Text="New search job" FontWeight="SemiBold" />
+                <TextBlock Text="{DynamicResource search_new_job_title}" FontWeight="SemiBold" />
 
-                <TextBlock Text="Account" FontSize="12" Opacity="0.7" />
+                <TextBlock Text="{DynamicResource field_account}" FontSize="12" Opacity="0.7" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberBinding="{Binding Name}" />
 
-                <TextBlock Text="Server" FontSize="12" Opacity="0.7" />
+                <TextBlock Text="{DynamicResource field_server}" FontSize="12" Opacity="0.7" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" DisplayMemberBinding="{Binding Name}" />
 
-                <TextBlock Text="Channel" FontSize="12" Opacity="0.7" />
+                <TextBlock Text="{DynamicResource field_channel}" FontSize="12" Opacity="0.7" />
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberBinding="{Binding DisplayName}" />
 
-                <TextBlock Text="Job name (optional)" FontSize="12" Opacity="0.7" />
+                <TextBlock Text="{DynamicResource field_job_name}" FontSize="12" Opacity="0.7" />
                 <TextBox Text="{Binding NewJobName}" />
 
-                <TextBlock Text="Keywords (comma separated, empty = everything)" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+                <TextBlock Text="{DynamicResource search_field_keywords}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
                 <TextBox Text="{Binding NewJobKeywords}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" />
 
-                <TextBlock Text="Ignore list (comma separated)" FontSize="12" Opacity="0.7" />
+                <TextBlock Text="{DynamicResource search_field_ignore}" FontSize="12" Opacity="0.7" />
                 <TextBox Text="{Binding NewJobIgnoreList}" AcceptsReturn="True" Height="60" TextWrapping="Wrap" />
 
-                <Button Content="Create job" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
+                <Button Content="{DynamicResource search_create_button}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
                 <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
             </StackPanel>
         </Border>

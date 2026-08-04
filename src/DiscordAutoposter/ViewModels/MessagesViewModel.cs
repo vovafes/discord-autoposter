@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscordAutoposter.Data;
 using DiscordAutoposter.Discord;
+using DiscordAutoposter.Localization;
 using DiscordAutoposter.Services;
 
 namespace DiscordAutoposter.ViewModels
@@ -19,6 +20,8 @@ namespace DiscordAutoposter.ViewModels
         public int IntervalSeconds => Record.IntervalSeconds;
         public int AttachmentCount => Record.GetAttachmentPathsArray().Length;
         public bool HasAttachments => AttachmentCount > 0;
+        public string IntervalDisplay => string.Format(LocalizationManager.Get("messages_every_seconds"), IntervalSeconds);
+        public string AttachmentText => string.Format(LocalizationManager.Get("messages_attachment_count"), AttachmentCount);
 
         [ObservableProperty]
         private bool isRunning;
@@ -29,6 +32,11 @@ namespace DiscordAutoposter.ViewModels
         public MessageJobItemViewModel(MessageJobRecord record)
         {
             Record = record;
+            LocalizationManager.LanguageChanged += (_, _) =>
+            {
+                OnPropertyChanged(nameof(IntervalDisplay));
+                OnPropertyChanged(nameof(AttachmentText));
+            };
         }
     }
 
@@ -58,6 +66,13 @@ namespace DiscordAutoposter.ViewModels
 
         [ObservableProperty]
         private string newJobContent = "";
+
+        public string PreviewAccountName => string.IsNullOrEmpty(SelectedAccount?.Name)
+            ? LocalizationManager.Get("messages_preview_your_account")
+            : SelectedAccount.Name;
+        public string PreviewContent => string.IsNullOrEmpty(NewJobContent)
+            ? LocalizationManager.Get("messages_preview_placeholder")
+            : NewJobContent;
 
         [ObservableProperty]
         private int newJobIntervalSeconds = 60;
@@ -138,6 +153,12 @@ namespace DiscordAutoposter.ViewModels
                 MessageJobItemViewModel job = Jobs.FirstOrDefault(j => j.Record.Id == e.JobId);
                 if (job != null) job.IsRunning = e.IsRunning;
             };
+
+            LocalizationManager.LanguageChanged += (_, _) =>
+            {
+                OnPropertyChanged(nameof(PreviewAccountName));
+                OnPropertyChanged(nameof(PreviewContent));
+            };
         }
 
         public void LoadJobs()
@@ -149,20 +170,23 @@ namespace DiscordAutoposter.ViewModels
             }
         }
 
+        partial void OnNewJobContentChanged(string value) => OnPropertyChanged(nameof(PreviewContent));
+
         async partial void OnSelectedAccountChanged(AccountItemViewModel value)
         {
+            OnPropertyChanged(nameof(PreviewAccountName));
             Servers.Clear();
             Channels.Clear();
             if (value == null) return;
 
-            StatusMessage = "Loading servers...";
+            StatusMessage = LocalizationManager.Get("status_loading_servers");
             await accountsService.EnsureServersLoadedAsync(value.Id);
             DiscordControl control = accountsService.Get(value.Id);
             if (control != null)
             {
                 foreach (Server server in control.Servers) Servers.Add(server);
             }
-            StatusMessage = Servers.Count == 0 ? "This account has no servers." : "";
+            StatusMessage = Servers.Count == 0 ? LocalizationManager.Get("status_no_servers") : "";
         }
 
         async partial void OnSelectedServerChanged(Server value)
@@ -171,7 +195,7 @@ namespace DiscordAutoposter.ViewModels
             if (value == null || SelectedAccount == null) return;
 
             int index = Servers.IndexOf(value);
-            StatusMessage = "Loading channels...";
+            StatusMessage = LocalizationManager.Get("status_loading_channels");
             await accountsService.EnsureChannelsLoadedAsync(SelectedAccount.Id, index);
             foreach (Category category in value.Categories)
             {
@@ -195,7 +219,7 @@ namespace DiscordAutoposter.ViewModels
         {
             if (SelectedAccount == null || SelectedChannel == null || string.IsNullOrWhiteSpace(NewJobContent))
             {
-                StatusMessage = "Pick an account, a channel and enter a message first.";
+                StatusMessage = LocalizationManager.Get("messages_status_pick_first");
                 return;
             }
 
@@ -232,7 +256,7 @@ namespace DiscordAutoposter.ViewModels
             NewJobName = "";
             NewJobContent = "";
             NewJobAttachments.Clear();
-            StatusMessage = "Job created.";
+            StatusMessage = LocalizationManager.Get("messages_status_created");
         }
 
         [RelayCommand]

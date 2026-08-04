@@ -14,15 +14,15 @@
                             <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto">
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" />
                                 <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Destination}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding IntervalSeconds, StringFormat='every {0}s'}" FontSize="12" Opacity="0.7" Margin="8,0" />
-                                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding AttachmentCount, StringFormat='📎 {0} file(s) attached'}"
+                                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding IntervalDisplay}" FontSize="12" Opacity="0.7" Margin="8,0" />
+                                <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding AttachmentText}"
                                            IsVisible="{Binding HasAttachments}" FontSize="11" Opacity="0.6" HorizontalAlignment="Right" />
                                 <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding LastLog}" FontSize="11" Opacity="0.5" Margin="0,4,0,0" TextWrapping="Wrap" />
 
                                 <Button Grid.Row="0" Grid.Column="1"
                                         Content="{Binding IsRunning, Converter={x:Static vm:BoolToStartStopConverter.Instance}}"
                                         Command="{Binding $parent[UserControl].DataContext.ToggleJobCommand}" CommandParameter="{Binding}" />
-                                <Button Grid.Row="0" Grid.Column="2" Content="Delete" Margin="8,0,0,0"
+                                <Button Grid.Row="0" Grid.Column="2" Content="{DynamicResource job_delete}" Margin="8,0,0,0"
                                         Command="{Binding $parent[UserControl].DataContext.DeleteJobCommand}" CommandParameter="{Binding}" />
                             </Grid>
                         </Border>
@@ -34,7 +34,7 @@
         <Border Grid.Column="1" Background="#232327" CornerRadius="8" Padding="14">
             <ScrollViewer>
                 <StackPanel Spacing="8">
-                    <TextBlock Text="New autoposter job" FontWeight="SemiBold" />
+                    <TextBlock Text="{DynamicResource messages_new_job_title}" FontWeight="SemiBold" />
 
                     <!-- Discord-style message preview -->
                     <Border Background="#313338" CornerRadius="6" Padding="12">
@@ -44,10 +44,10 @@
                             </Border>
                             <StackPanel Spacing="2" MaxWidth="240">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
-                                    <TextBlock Text="{Binding SelectedAccount.Name, FallbackValue='Your account', TargetNullValue='Your account'}" FontWeight="SemiBold" FontSize="13" />
-                                    <TextBlock Text="Today at 00:00" FontSize="10" Opacity="0.5" VerticalAlignment="Bottom" />
+                                    <TextBlock Text="{Binding PreviewAccountName}" FontWeight="SemiBold" FontSize="13" />
+                                    <TextBlock Text="{DynamicResource messages_preview_today_at}" FontSize="10" Opacity="0.5" VerticalAlignment="Bottom" />
                                 </StackPanel>
-                                <TextBlock Text="{Binding NewJobContent, FallbackValue='Your message will appear here...'}" FontSize="13" TextWrapping="Wrap" Opacity="0.92" />
+                                <TextBlock Text="{Binding PreviewContent}" FontSize="13" TextWrapping="Wrap" Opacity="0.92" />
                                 <ItemsControl ItemsSource="{Binding NewJobAttachments}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
@@ -66,26 +66,26 @@
                         </StackPanel>
                     </Border>
 
-                    <TextBlock Text="Account" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{DynamicResource field_account}" FontSize="12" Opacity="0.7" />
                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberBinding="{Binding Name}" />
 
-                    <TextBlock Text="Server" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{DynamicResource field_server}" FontSize="12" Opacity="0.7" />
                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" DisplayMemberBinding="{Binding Name}" />
 
-                    <TextBlock Text="Channel" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{DynamicResource field_channel}" FontSize="12" Opacity="0.7" />
                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberBinding="{Binding DisplayName}" />
 
-                    <TextBlock Text="Job name (optional)" FontSize="12" Opacity="0.7" />
-                    <TextBox Text="{Binding NewJobName}" Watermark="e.g. Server rules bump" />
+                    <TextBlock Text="{DynamicResource field_job_name}" FontSize="12" Opacity="0.7" />
+                    <TextBox Text="{Binding NewJobName}" Watermark="{DynamicResource job_name_watermark}" />
 
-                    <TextBlock Text="Message text" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{DynamicResource messages_field_content}" FontSize="12" Opacity="0.7" />
                     <TextBox Text="{Binding NewJobContent}" AcceptsReturn="True" Height="80" TextWrapping="Wrap" />
 
-                    <TextBlock Text="Repeat every (seconds)" FontSize="12" Opacity="0.7" />
+                    <TextBlock Text="{DynamicResource messages_field_interval}" FontSize="12" Opacity="0.7" />
                     <NumericUpDown Value="{Binding NewJobIntervalSeconds}" Minimum="1" HorizontalAlignment="Stretch" IsEnabled="{Binding !NewJobIsRandomInterval}" />
 
-                    <TextBlock Text="Attachments (photos, files)" FontSize="12" Opacity="0.7" />
-                    <Button Content="📎 Attach files..." HorizontalAlignment="Stretch" Click="OnAttachFilesClick" />
+                    <TextBlock Text="{DynamicResource messages_field_attachments}" FontSize="12" Opacity="0.7" />
+                    <Button Content="{DynamicResource messages_attach_button}" HorizontalAlignment="Stretch" Click="OnAttachFilesClick" />
                     <ItemsControl ItemsSource="{Binding NewJobAttachments}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
@@ -105,14 +105,14 @@
                     <StackPanel Spacing="8" IsVisible="{Binding ShowAdvancedOptions}">
                         <Border Background="#1e1e22" CornerRadius="6" Padding="10">
                             <StackPanel Spacing="4">
-                                <CheckBox Content="Random interval instead of a fixed one" IsChecked="{Binding NewJobIsRandomInterval}" />
+                                <CheckBox Content="{DynamicResource messages_adv_random_interval}" IsChecked="{Binding NewJobIsRandomInterval}" />
                                 <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsRandomInterval}">
                                     <StackPanel Grid.Column="0" Margin="0,0,4,0">
-                                        <TextBlock Text="From (s)" FontSize="11" Opacity="0.6" />
+                                        <TextBlock Text="{DynamicResource messages_adv_random_from}" FontSize="11" Opacity="0.6" />
                                         <NumericUpDown Value="{Binding NewJobRandomIntervalFromSeconds}" Minimum="1" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="4,0,0,0">
-                                        <TextBlock Text="To (s)" FontSize="11" Opacity="0.6" />
+                                        <TextBlock Text="{DynamicResource messages_adv_random_to}" FontSize="11" Opacity="0.6" />
                                         <NumericUpDown Value="{Binding NewJobRandomIntervalToSeconds}" Minimum="1" />
                                     </StackPanel>
                                 </Grid>
@@ -121,9 +121,9 @@
 
                         <Border Background="#1e1e22" CornerRadius="6" Padding="10">
                             <StackPanel Spacing="4">
-                                <CheckBox Content="Anti-spam: wait while your last message is still visible" IsChecked="{Binding NewJobIsAntiSpam}" />
+                                <CheckBox Content="{DynamicResource messages_adv_antispam}" IsChecked="{Binding NewJobIsAntiSpam}" />
                                 <StackPanel IsVisible="{Binding NewJobIsAntiSpam}">
-                                    <TextBlock Text="Check last N messages" FontSize="11" Opacity="0.6" />
+                                    <TextBlock Text="{DynamicResource messages_adv_antispam_count}" FontSize="11" Opacity="0.6" />
                                     <NumericUpDown Value="{Binding NewJobAntiSpamCheckCount}" Minimum="1" Maximum="100" />
                                 </StackPanel>
                             </StackPanel>
@@ -131,9 +131,9 @@
 
                         <Border Background="#1e1e22" CornerRadius="6" Padding="10">
                             <StackPanel Spacing="4">
-                                <CheckBox Content="Stop after a number of sends" IsChecked="{Binding NewJobIsLimited}" />
+                                <CheckBox Content="{DynamicResource messages_adv_limit}" IsChecked="{Binding NewJobIsLimited}" />
                                 <StackPanel IsVisible="{Binding NewJobIsLimited}">
-                                    <TextBlock Text="Send count limit" FontSize="11" Opacity="0.6" />
+                                    <TextBlock Text="{DynamicResource messages_adv_limit_count}" FontSize="11" Opacity="0.6" />
                                     <NumericUpDown Value="{Binding NewJobLimitCount}" Minimum="1" />
                                 </StackPanel>
                             </StackPanel>
@@ -141,7 +141,7 @@
 
                         <Border Background="#1e1e22" CornerRadius="6" Padding="10">
                             <StackPanel Spacing="4">
-                                <CheckBox Content="Auto-off at a specific date/time" IsChecked="{Binding NewJobIsAutoOff}" />
+                                <CheckBox Content="{DynamicResource messages_adv_autooff}" IsChecked="{Binding NewJobIsAutoOff}" />
                                 <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsAutoOff}">
                                     <CalendarDatePicker Grid.Column="0" SelectedDate="{Binding NewJobAutoOffDate}" Margin="0,0,4,0" />
                                     <TimePicker Grid.Column="1" SelectedTime="{Binding NewJobAutoOffTime}" Margin="4,0,0,0" />
@@ -151,7 +151,7 @@
 
                         <Border Background="#1e1e22" CornerRadius="6" Padding="10">
                             <StackPanel Spacing="4">
-                                <CheckBox Content="Delayed start at a specific date/time" IsChecked="{Binding NewJobIsDelayedStart}" />
+                                <CheckBox Content="{DynamicResource messages_adv_delayed_start}" IsChecked="{Binding NewJobIsDelayedStart}" />
                                 <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsDelayedStart}">
                                     <CalendarDatePicker Grid.Column="0" SelectedDate="{Binding NewJobDelayedStartDate}" Margin="0,0,4,0" />
                                     <TimePicker Grid.Column="1" SelectedTime="{Binding NewJobDelayedStartTime}" Margin="4,0,0,0" />
@@ -161,14 +161,14 @@
 
                         <Border Background="#1e1e22" CornerRadius="6" Padding="10">
                             <StackPanel Spacing="4">
-                                <CheckBox Content="Only send during a daily time window" IsChecked="{Binding NewJobIsSchedule}" />
+                                <CheckBox Content="{DynamicResource messages_adv_schedule}" IsChecked="{Binding NewJobIsSchedule}" />
                                 <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsSchedule}">
                                     <StackPanel Grid.Column="0" Margin="0,0,4,0">
-                                        <TextBlock Text="From" FontSize="11" Opacity="0.6" />
+                                        <TextBlock Text="{DynamicResource messages_adv_schedule_from}" FontSize="11" Opacity="0.6" />
                                         <TimePicker SelectedTime="{Binding NewJobScheduleStart}" />
                                     </StackPanel>
                                     <StackPanel Grid.Column="1" Margin="4,0,0,0">
-                                        <TextBlock Text="To" FontSize="11" Opacity="0.6" />
+                                        <TextBlock Text="{DynamicResource messages_adv_schedule_to}" FontSize="11" Opacity="0.6" />
                                         <TimePicker SelectedTime="{Binding NewJobScheduleStop}" />
                                     </StackPanel>
                                 </Grid>
@@ -176,11 +176,11 @@
                         </Border>
 
                         <Border Background="#1e1e22" CornerRadius="6" Padding="10">
-                            <CheckBox Content="Delete the previous message before sending the next" IsChecked="{Binding NewJobDeleteAfterNext}" />
+                            <CheckBox Content="{DynamicResource messages_adv_delete_prev}" IsChecked="{Binding NewJobDeleteAfterNext}" />
                         </Border>
                     </StackPanel>
 
-                    <Button Content="Create job" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
+                    <Button Content="{DynamicResource messages_create_button}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
                     <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
                 </StackPanel>
             </ScrollViewer>

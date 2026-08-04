@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DiscordAutoposter.Data;
 using DiscordAutoposter.Discord;
+using DiscordAutoposter.Localization;
 
 namespace DiscordAutoposter.Services
 {
@@ -87,7 +88,7 @@ namespace DiscordAutoposter.Services
             DiscordControl control = accounts.Get(job.AccountId);
             if (control == null)
             {
-                Log(false, job.Id, "Account not loaded, stopping.");
+                Log(false, job.Id, LocalizationManager.Get("log_account_not_loaded"));
                 SetState(false, job.Id, false);
                 return;
             }
@@ -101,7 +102,7 @@ namespace DiscordAutoposter.Services
                 if (job.IsDelayedStart && job.DelayedStartAt > DateTime.Now)
                 {
                     TimeSpan wait = job.DelayedStartAt - DateTime.Now;
-                    Log(false, job.Id, $"Waiting to start at {job.DelayedStartAt:HH:mm:ss dd.MM}");
+                    Log(false, job.Id, string.Format(LocalizationManager.Get("log_waiting_to_start"), job.DelayedStartAt.ToString("HH:mm:ss dd.MM")));
                     await Task.Delay(wait, token);
                 }
 
@@ -111,7 +112,7 @@ namespace DiscordAutoposter.Services
 
                     if (current.IsAutoOff && DateTime.Now >= current.AutoOffAt)
                     {
-                        Log(false, job.Id, "Auto-off time reached, stopping.");
+                        Log(false, job.Id, LocalizationManager.Get("log_autooff_reached"));
                         break;
                     }
 
@@ -122,20 +123,20 @@ namespace DiscordAutoposter.Services
                         DateTime now = DateTime.Now;
                         if (now < windowStart)
                         {
-                            Log(false, job.Id, $"Outside active hours, resuming at {windowStart:HH:mm:ss}");
+                            Log(false, job.Id, string.Format(LocalizationManager.Get("log_outside_hours_resume"), windowStart.ToString("HH:mm:ss")));
                             await Task.Delay(windowStart - now, token);
                         }
                         else if (now > windowStop)
                         {
                             DateTime nextStart = windowStart.AddDays(1);
-                            Log(false, job.Id, $"Outside active hours, resuming at {nextStart:HH:mm:ss dd.MM}");
+                            Log(false, job.Id, string.Format(LocalizationManager.Get("log_outside_hours_resume"), nextStart.ToString("HH:mm:ss dd.MM")));
                             await Task.Delay(nextStart - now, token);
                         }
                     }
 
                     if (current.DeleteAfterNext && lastMessageId != "")
                     {
-                        Log(false, job.Id, "Deleting previous message...");
+                        Log(false, job.Id, LocalizationManager.Get("log_deleting_previous"));
                         int deleteStatus = await control.DeleteMessage(current.ServerId, current.ChannelId, lastMessageId);
                         Log(false, job.Id, control.GetErrorText(deleteStatus));
                         lastMessageId = "";
@@ -151,7 +152,7 @@ namespace DiscordAutoposter.Services
                             if (recent.StatusCode < 300 && recent.Answer.Contains(control.userID))
                             {
                                 ownMessageStillVisible = true;
-                                Log(false, job.Id, "Anti-spam: your message is still visible, waiting...");
+                                Log(false, job.Id, LocalizationManager.Get("log_antispam_waiting"));
                                 await Task.Delay(TimeSpan.FromSeconds(100), token);
                             }
                         }
@@ -175,7 +176,7 @@ namespace DiscordAutoposter.Services
 
                     if (current.IsLimited && repeat >= current.LimitCount)
                     {
-                        Log(false, job.Id, "Send limit reached, stopping.");
+                        Log(false, job.Id, LocalizationManager.Get("log_limit_reached"));
                         break;
                     }
 
@@ -184,7 +185,7 @@ namespace DiscordAutoposter.Services
                     {
                         delay = TimeSpan.FromSeconds(random.Next(current.RandomIntervalFromSeconds, current.RandomIntervalToSeconds));
                     }
-                    Log(false, job.Id, $"Next send at {DateTime.Now.Add(delay):HH:mm:ss}");
+                    Log(false, job.Id, string.Format(LocalizationManager.Get("log_next_send_at"), DateTime.Now.Add(delay).ToString("HH:mm:ss")));
                     await Task.Delay(delay, token);
                 }
             }
@@ -224,7 +225,7 @@ namespace DiscordAutoposter.Services
             DiscordControl control = accounts.Get(job.AccountId);
             if (control == null)
             {
-                Log(true, job.Id, "Account not loaded, stopping.");
+                Log(true, job.Id, LocalizationManager.Get("log_account_not_loaded_search"));
                 SetState(true, job.Id, false);
                 return;
             }

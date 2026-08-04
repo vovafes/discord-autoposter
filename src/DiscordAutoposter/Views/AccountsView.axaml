@@ -15,7 +15,7 @@
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding Token}" FontSize="11" Opacity="0.5" />
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="Remove"
+                                <Button Grid.Column="1" Content="{DynamicResource accounts_remove}"
                                         Command="{Binding $parent[UserControl].DataContext.RemoveAccountCommand}"
                                         CommandParameter="{Binding}" />
                             </Grid>
@@ -29,12 +29,12 @@
 
         <Border Grid.Row="2" Background="#232327" CornerRadius="8" Padding="14">
             <StackPanel Spacing="8">
-                <TextBlock Text="Add a Discord account" FontWeight="SemiBold" />
-                <TextBlock Text="Paste a Discord user token below (Settings → not your password). The app talks to the normal Discord API using this token, exactly like the original desktop client did."
+                <TextBlock Text="{DynamicResource accounts_add_title}" FontWeight="SemiBold" />
+                <TextBlock Text="{DynamicResource accounts_description}"
                            TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
                 <Grid ColumnDefinitions="*,Auto">
-                    <TextBox Grid.Column="0" Watermark="Discord token" PasswordChar="•" Text="{Binding NewToken}" />
-                    <Button Grid.Column="1" Content="Add" Margin="8,0,0,0" Command="{Binding AddAccountCommand}" IsEnabled="{Binding !IsBusy}" />
+                    <TextBox Grid.Column="0" Watermark="{DynamicResource accounts_token_watermark}" PasswordChar="•" Text="{Binding NewToken}" />
+                    <Button Grid.Column="1" Content="{DynamicResource accounts_add_button}" Margin="8,0,0,0" Command="{Binding AddAccountCommand}" IsEnabled="{Binding !IsBusy}" />
                 </Grid>
             </StackPanel>
         </Border>

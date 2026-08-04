@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscordAutoposter.Data;
 using DiscordAutoposter.Discord;
+using DiscordAutoposter.Localization;
 using DiscordAutoposter.Services;
 
 namespace DiscordAutoposter.ViewModels
@@ -98,14 +99,14 @@ namespace DiscordAutoposter.ViewModels
             Channels.Clear();
             if (value == null) return;
 
-            StatusMessage = "Loading servers...";
+            StatusMessage = LocalizationManager.Get("status_loading_servers");
             await accountsService.EnsureServersLoadedAsync(value.Id);
             DiscordControl control = accountsService.Get(value.Id);
             if (control != null)
             {
                 foreach (Server server in control.Servers) Servers.Add(server);
             }
-            StatusMessage = Servers.Count == 0 ? "This account has no servers." : "";
+            StatusMessage = Servers.Count == 0 ? LocalizationManager.Get("status_no_servers") : "";
         }
 
         async partial void OnSelectedServerChanged(Server value)
@@ -114,7 +115,7 @@ namespace DiscordAutoposter.ViewModels
             if (value == null || SelectedAccount == null) return;
 
             int index = Servers.IndexOf(value);
-            StatusMessage = "Loading channels...";
+            StatusMessage = LocalizationManager.Get("status_loading_channels");
             await accountsService.EnsureChannelsLoadedAsync(SelectedAccount.Id, index);
             foreach (Category category in value.Categories)
             {
@@ -138,7 +139,7 @@ namespace DiscordAutoposter.ViewModels
         {
             if (SelectedAccount == null || SelectedChannel == null)
             {
-                StatusMessage = "Pick an account and a channel first.";
+                StatusMessage = LocalizationManager.Get("search_status_pick_first");
                 return;
             }
 
@@ -159,7 +160,7 @@ namespace DiscordAutoposter.ViewModels
             NewJobName = "";
             NewJobKeywords = "";
             NewJobIgnoreList = "";
-            StatusMessage = "Search job created.";
+            StatusMessage = LocalizationManager.Get("search_status_created");
         }
 
         [RelayCommand]

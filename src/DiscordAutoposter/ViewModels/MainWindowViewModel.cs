@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscordAutoposter.Data;
+using DiscordAutoposter.Localization;
 using DiscordAutoposter.Services;
 
 namespace DiscordAutoposter.ViewModels
@@ -12,6 +13,7 @@ namespace DiscordAutoposter.ViewModels
         private readonly AppDatabase db;
         private readonly AccountsService accountsService;
         private readonly JobRunnerService jobRunner;
+        private string currentPageKey = "nav_accounts";
 
         public AccountsViewModel Accounts { get; }
         public MessagesViewModel Messages { get; }
@@ -40,6 +42,13 @@ namespace DiscordAutoposter.ViewModels
             Settings = new SettingsViewModel(db);
 
             CurrentPage = Accounts;
+            RefreshPageName();
+            LocalizationManager.LanguageChanged += (_, _) => RefreshPageName();
+        }
+
+        private void RefreshPageName()
+        {
+            CurrentPageName = LocalizationManager.Get(currentPageKey);
         }
 
         public async Task InitializeAsync()
@@ -59,19 +68,19 @@ namespace DiscordAutoposter.ViewModels
         }
 
         [RelayCommand]
-        private void ShowAccounts() { CurrentPage = Accounts; CurrentPageName = "Accounts"; }
+        private void ShowAccounts() { CurrentPage = Accounts; currentPageKey = "nav_accounts"; RefreshPageName(); }
 
         [RelayCommand]
-        private void ShowMessages() { CurrentPage = Messages; CurrentPageName = "Autoposter"; }
+        private void ShowMessages() { CurrentPage = Messages; currentPageKey = "nav_autoposter"; RefreshPageName(); }
 
         [RelayCommand]
-        private void ShowSearch() { CurrentPage = Search; CurrentPageName = "Search"; }
+        private void ShowSearch() { CurrentPage = Search; currentPageKey = "nav_search"; RefreshPageName(); }
 
         [RelayCommand]
-        private void ShowLogs() { CurrentPage = Logs; CurrentPageName = "Logs"; }
+        private void ShowLogs() { CurrentPage = Logs; currentPageKey = "nav_logs"; RefreshPageName(); }
 
         [RelayCommand]
-        private void ShowSettings() { CurrentPage = Settings; CurrentPageName = "Settings"; }
+        private void ShowSettings() { CurrentPage = Settings; currentPageKey = "nav_settings"; RefreshPageName(); }
 
         public void Shutdown()
         {
