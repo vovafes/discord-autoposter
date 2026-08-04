@@ -76,6 +76,12 @@ namespace DiscordAutoposter.Services
             }
         }
 
+        // Mirrors the scheduling behaviour of the original app's
+        // HttpRequestManager.Sending(): delayed start, a daily active-hours
+        // window, an auto-off deadline, an anti-spam check that waits if the
+        // account's own message is still visible, deleting the previous
+        // message before sending the next one, a total-sends limit, and
+        // either a fixed or a random interval between sends.
         private async Task RunMessageJobAsync(MessageJobRecord job, CancellationToken token)
         {
             DiscordControl control = accounts.Get(job.AccountId);
@@ -86,41 +92,109 @@ namespace DiscordAutoposter.Services
                 return;
             }
 
+            var random = new Random();
+            string lastMessageId = "";
             int repeat = 0;
-            while (!token.IsCancellationRequested)
+
+            try
             {
-                repeat++;
-                try
+                if (job.IsDelayedStart && job.DelayedStartAt > DateTime.Now)
                 {
-                    string[] attachments = job.GetAttachmentPathsArray();
-                    int statusCode = attachments.Length > 0
-                        ? await control.SendMessageWithFiles(job.ServerId, job.ChannelId, job.Content, attachments.ToList())
-                        : await control.SendMessage(job.ServerId, job.ChannelId, job.Content);
-                    Log(false, job.Id, $"[{DateTime.Now:HH:mm:ss}] {control.GetErrorText(statusCode, repeat)}");
+                    TimeSpan wait = job.DelayedStartAt - DateTime.Now;
+                    Log(false, job.Id, $"Waiting to start at {job.DelayedStartAt:HH:mm:ss dd.MM}");
+                    await Task.Delay(wait, token);
+                }
 
-                    if (statusCode == 429)
+                while (!token.IsCancellationRequested)
+                {
+                    MessageJobRecord current = db.GetMessageJob(job.Id) ?? job;
+
+                    if (current.IsAutoOff && DateTime.Now >= current.AutoOffAt)
                     {
-                        await Task.Delay(TimeSpan.FromSeconds(5), token);
-                        continue;
+                        Log(false, job.Id, "Auto-off time reached, stopping.");
+                        break;
                     }
-                }
-                catch (TaskCanceledException)
-                {
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    Log(false, job.Id, $"[{DateTime.Now:HH:mm:ss}] Error: {ex.Message}");
-                }
 
-                try
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(Math.Max(1, job.IntervalSeconds)), token);
+                    if (current.IsSchedule)
+                    {
+                        DateTime windowStart = DateTime.Today + current.ScheduleStart;
+                        DateTime windowStop = (current.ScheduleStop <= current.ScheduleStart ? DateTime.Today.AddDays(1) : DateTime.Today) + current.ScheduleStop;
+                        DateTime now = DateTime.Now;
+                        if (now < windowStart)
+                        {
+                            Log(false, job.Id, $"Outside active hours, resuming at {windowStart:HH:mm:ss}");
+                            await Task.Delay(windowStart - now, token);
+                        }
+                        else if (now > windowStop)
+                        {
+                            DateTime nextStart = windowStart.AddDays(1);
+                            Log(false, job.Id, $"Outside active hours, resuming at {nextStart:HH:mm:ss dd.MM}");
+                            await Task.Delay(nextStart - now, token);
+                        }
+                    }
+
+                    if (current.DeleteAfterNext && lastMessageId != "")
+                    {
+                        Log(false, job.Id, "Deleting previous message...");
+                        int deleteStatus = await control.DeleteMessage(current.ServerId, current.ChannelId, lastMessageId);
+                        Log(false, job.Id, control.GetErrorText(deleteStatus));
+                        lastMessageId = "";
+                    }
+
+                    if (current.IsAntiSpam)
+                    {
+                        bool ownMessageStillVisible;
+                        do
+                        {
+                            ownMessageStillVisible = false;
+                            RequestAnswer recent = await control.GetMessages(current.ServerId, current.ChannelId, current.AntiSpamCheckCount.ToString());
+                            if (recent.StatusCode < 300 && recent.Answer.Contains(control.userID))
+                            {
+                                ownMessageStillVisible = true;
+                                Log(false, job.Id, "Anti-spam: your message is still visible, waiting...");
+                                await Task.Delay(TimeSpan.FromSeconds(100), token);
+                            }
+                        }
+                        while (ownMessageStillVisible && !token.IsCancellationRequested);
+                        if (token.IsCancellationRequested) break;
+                    }
+
+                    repeat++;
+                    string[] attachments = current.GetAttachmentPathsArray();
+                    int statusCode = attachments.Length > 0
+                        ? await control.SendMessageWithFiles(current.ServerId, current.ChannelId, current.Content, attachments.ToList())
+                        : await control.SendMessage(current.ServerId, current.ChannelId, current.Content);
+                    Log(false, job.Id, $"[{DateTime.Now:HH:mm:ss}] {control.GetErrorText(statusCode, repeat)}");
+                    bool sent = statusCode < 300;
+
+                    if (current.DeleteAfterNext && sent)
+                    {
+                        RequestAnswer lastId = await control.GetLastMessageID(current.ServerId, current.ChannelId);
+                        lastMessageId = lastId.StatusCode < 300 ? lastId.Answer : "";
+                    }
+
+                    if (current.IsLimited && repeat >= current.LimitCount)
+                    {
+                        Log(false, job.Id, "Send limit reached, stopping.");
+                        break;
+                    }
+
+                    TimeSpan delay = TimeSpan.FromSeconds(Math.Max(1, current.IntervalSeconds));
+                    if (current.IsRandomInterval && current.RandomIntervalFromSeconds > 0 && current.RandomIntervalToSeconds > current.RandomIntervalFromSeconds)
+                    {
+                        delay = TimeSpan.FromSeconds(random.Next(current.RandomIntervalFromSeconds, current.RandomIntervalToSeconds));
+                    }
+                    Log(false, job.Id, $"Next send at {DateTime.Now.Add(delay):HH:mm:ss}");
+                    await Task.Delay(delay, token);
                 }
-                catch (TaskCanceledException)
-                {
-                    break;
-                }
+            }
+            catch (TaskCanceledException)
+            {
+                // Stopped by the user - nothing to do.
+            }
+            catch (Exception ex)
+            {
+                Log(false, job.Id, $"[{DateTime.Now:HH:mm:ss}] Error: {ex.Message}");
             }
         }
 

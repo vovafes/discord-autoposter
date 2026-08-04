@@ -63,6 +63,60 @@ namespace DiscordAutoposter.ViewModels
         private int newJobIntervalSeconds = 60;
 
         [ObservableProperty]
+        private bool newJobIsRandomInterval;
+
+        [ObservableProperty]
+        private int newJobRandomIntervalFromSeconds = 60;
+
+        [ObservableProperty]
+        private int newJobRandomIntervalToSeconds = 120;
+
+        [ObservableProperty]
+        private bool newJobIsAntiSpam;
+
+        [ObservableProperty]
+        private int newJobAntiSpamCheckCount = 10;
+
+        [ObservableProperty]
+        private bool newJobIsLimited;
+
+        [ObservableProperty]
+        private int newJobLimitCount = 10;
+
+        [ObservableProperty]
+        private bool newJobIsAutoOff;
+
+        [ObservableProperty]
+        private System.DateTimeOffset? newJobAutoOffDate = System.DateTimeOffset.Now;
+
+        [ObservableProperty]
+        private System.TimeSpan? newJobAutoOffTime = System.TimeSpan.Zero;
+
+        [ObservableProperty]
+        private bool newJobIsDelayedStart;
+
+        [ObservableProperty]
+        private System.DateTimeOffset? newJobDelayedStartDate = System.DateTimeOffset.Now;
+
+        [ObservableProperty]
+        private System.TimeSpan? newJobDelayedStartTime = System.TimeSpan.Zero;
+
+        [ObservableProperty]
+        private bool newJobIsSchedule;
+
+        [ObservableProperty]
+        private System.TimeSpan? newJobScheduleStart = System.TimeSpan.Zero;
+
+        [ObservableProperty]
+        private System.TimeSpan? newJobScheduleStop = System.TimeSpan.Zero;
+
+        [ObservableProperty]
+        private bool newJobDeleteAfterNext;
+
+        [ObservableProperty]
+        private bool showAdvancedOptions;
+
+        [ObservableProperty]
         private string statusMessage = "";
 
         public MessagesViewModel(AppDatabase db, AccountsService accountsService, JobRunnerService jobs, ObservableCollection<AccountItemViewModel> accounts)
@@ -156,6 +210,21 @@ namespace DiscordAutoposter.ViewModels
                 Content = NewJobContent,
                 IntervalSeconds = NewJobIntervalSeconds <= 0 ? 60 : NewJobIntervalSeconds,
                 AttachmentPaths = string.Join("|", NewJobAttachments),
+                IsRandomInterval = NewJobIsRandomInterval,
+                RandomIntervalFromSeconds = NewJobRandomIntervalFromSeconds,
+                RandomIntervalToSeconds = NewJobRandomIntervalToSeconds,
+                IsAntiSpam = NewJobIsAntiSpam,
+                AntiSpamCheckCount = NewJobAntiSpamCheckCount,
+                IsLimited = NewJobIsLimited,
+                LimitCount = NewJobLimitCount,
+                IsAutoOff = NewJobIsAutoOff,
+                AutoOffAt = (NewJobAutoOffDate ?? System.DateTimeOffset.Now).Date + (NewJobAutoOffTime ?? System.TimeSpan.Zero),
+                IsDelayedStart = NewJobIsDelayedStart,
+                DelayedStartAt = (NewJobDelayedStartDate ?? System.DateTimeOffset.Now).Date + (NewJobDelayedStartTime ?? System.TimeSpan.Zero),
+                IsSchedule = NewJobIsSchedule,
+                ScheduleStart = NewJobScheduleStart ?? System.TimeSpan.Zero,
+                ScheduleStop = NewJobScheduleStop ?? System.TimeSpan.Zero,
+                DeleteAfterNext = NewJobDeleteAfterNext,
             };
             db.SaveMessageJob(record);
             Jobs.Add(new MessageJobItemViewModel(record));
@@ -164,6 +233,12 @@ namespace DiscordAutoposter.ViewModels
             NewJobContent = "";
             NewJobAttachments.Clear();
             StatusMessage = "Job created.";
+        }
+
+        [RelayCommand]
+        private void ToggleAdvancedOptions()
+        {
+            ShowAdvancedOptions = !ShowAdvancedOptions;
         }
 
         public void AddAttachmentPaths(IEnumerable<string> paths)

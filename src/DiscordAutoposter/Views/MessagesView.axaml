@@ -1,10 +1,11 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DiscordAutoposter.ViewModels"
+             xmlns:materialIcons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
              x:Class="DiscordAutoposter.Views.MessagesView"
              x:DataType="vm:MessagesViewModel">
 
-    <Grid ColumnDefinitions="*,340">
+    <Grid ColumnDefinitions="*,380">
         <ScrollViewer Grid.Column="0" Margin="0,0,16,0">
             <ItemsControl ItemsSource="{Binding Jobs}">
                 <ItemsControl.ItemTemplate>
@@ -31,44 +32,158 @@
         </ScrollViewer>
 
         <Border Grid.Column="1" Background="#232327" CornerRadius="8" Padding="14">
-            <StackPanel Spacing="8">
-                <TextBlock Text="New autoposter job" FontWeight="SemiBold" />
+            <ScrollViewer>
+                <StackPanel Spacing="8">
+                    <TextBlock Text="New autoposter job" FontWeight="SemiBold" />
 
-                <TextBlock Text="Account" FontSize="12" Opacity="0.7" />
-                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberBinding="{Binding Name}" />
+                    <!-- Discord-style message preview -->
+                    <Border Background="#313338" CornerRadius="6" Padding="12">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Border Width="36" Height="36" CornerRadius="18" Background="#5865F2" VerticalAlignment="Top">
+                                <materialIcons:MaterialIcon Kind="Robot" Width="20" Height="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <StackPanel Spacing="2" MaxWidth="240">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <TextBlock Text="{Binding SelectedAccount.Name, FallbackValue='Your account', TargetNullValue='Your account'}" FontWeight="SemiBold" FontSize="13" />
+                                    <TextBlock Text="Today at 00:00" FontSize="10" Opacity="0.5" VerticalAlignment="Bottom" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding NewJobContent, FallbackValue='Your message will appear here...'}" FontSize="13" TextWrapping="Wrap" Opacity="0.92" />
+                                <ItemsControl ItemsSource="{Binding NewJobAttachments}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Image Source="{Binding Converter={x:Static vm:PathToBitmapConverter.Instance}}"
+                                                   IsVisible="{Binding Converter={x:Static vm:IsImageFileConverter.Instance}}"
+                                                   Width="72" Height="72" Stretch="UniformToFill" Margin="0,4,4,0" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
 
-                <TextBlock Text="Server" FontSize="12" Opacity="0.7" />
-                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" DisplayMemberBinding="{Binding Name}" />
+                    <TextBlock Text="Account" FontSize="12" Opacity="0.7" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberBinding="{Binding Name}" />
 
-                <TextBlock Text="Channel" FontSize="12" Opacity="0.7" />
-                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberBinding="{Binding DisplayName}" />
+                    <TextBlock Text="Server" FontSize="12" Opacity="0.7" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" DisplayMemberBinding="{Binding Name}" />
 
-                <TextBlock Text="Job name (optional)" FontSize="12" Opacity="0.7" />
-                <TextBox Text="{Binding NewJobName}" Watermark="e.g. Server rules bump" />
+                    <TextBlock Text="Channel" FontSize="12" Opacity="0.7" />
+                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberBinding="{Binding DisplayName}" />
 
-                <TextBlock Text="Message text" FontSize="12" Opacity="0.7" />
-                <TextBox Text="{Binding NewJobContent}" AcceptsReturn="True" Height="80" TextWrapping="Wrap" />
+                    <TextBlock Text="Job name (optional)" FontSize="12" Opacity="0.7" />
+                    <TextBox Text="{Binding NewJobName}" Watermark="e.g. Server rules bump" />
 
-                <TextBlock Text="Repeat every (seconds)" FontSize="12" Opacity="0.7" />
-                <NumericUpDown Value="{Binding NewJobIntervalSeconds}" Minimum="1" HorizontalAlignment="Stretch" />
+                    <TextBlock Text="Message text" FontSize="12" Opacity="0.7" />
+                    <TextBox Text="{Binding NewJobContent}" AcceptsReturn="True" Height="80" TextWrapping="Wrap" />
 
-                <TextBlock Text="Attachments (photos, files)" FontSize="12" Opacity="0.7" />
-                <Button Content="📎 Attach files..." HorizontalAlignment="Stretch" Click="OnAttachFilesClick" />
-                <ItemsControl ItemsSource="{Binding NewJobAttachments}">
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="x:String">
-                            <Grid ColumnDefinitions="*,Auto" Margin="0,2">
-                                <TextBlock Grid.Column="0" Text="{Binding Converter={x:Static vm:FileNameConverter.Instance}}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                <Button Grid.Column="1" Content="✕" Padding="6,2"
-                                        Command="{Binding $parent[UserControl].DataContext.RemoveAttachmentCommand}" CommandParameter="{Binding}" />
-                            </Grid>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                    <TextBlock Text="Repeat every (seconds)" FontSize="12" Opacity="0.7" />
+                    <NumericUpDown Value="{Binding NewJobIntervalSeconds}" Minimum="1" HorizontalAlignment="Stretch" IsEnabled="{Binding !NewJobIsRandomInterval}" />
 
-                <Button Content="Create job" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
-                <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
-            </StackPanel>
+                    <TextBlock Text="Attachments (photos, files)" FontSize="12" Opacity="0.7" />
+                    <Button Content="📎 Attach files..." HorizontalAlignment="Stretch" Click="OnAttachFilesClick" />
+                    <ItemsControl ItemsSource="{Binding NewJobAttachments}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                                    <TextBlock Grid.Column="0" Text="{Binding Converter={x:Static vm:FileNameConverter.Instance}}" FontSize="12" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="✕" Padding="6,2"
+                                            Command="{Binding $parent[UserControl].DataContext.RemoveAttachmentCommand}" CommandParameter="{Binding}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Content="{Binding ShowAdvancedOptions, Converter={x:Static vm:BoolToAdvancedLabelConverter.Instance}}"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                            Command="{Binding ToggleAdvancedOptionsCommand}" Margin="0,8,0,0" />
+
+                    <StackPanel Spacing="8" IsVisible="{Binding ShowAdvancedOptions}">
+                        <Border Background="#1e1e22" CornerRadius="6" Padding="10">
+                            <StackPanel Spacing="4">
+                                <CheckBox Content="Random interval instead of a fixed one" IsChecked="{Binding NewJobIsRandomInterval}" />
+                                <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsRandomInterval}">
+                                    <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                        <TextBlock Text="From (s)" FontSize="11" Opacity="0.6" />
+                                        <NumericUpDown Value="{Binding NewJobRandomIntervalFromSeconds}" Minimum="1" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <TextBlock Text="To (s)" FontSize="11" Opacity="0.6" />
+                                        <NumericUpDown Value="{Binding NewJobRandomIntervalToSeconds}" Minimum="1" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#1e1e22" CornerRadius="6" Padding="10">
+                            <StackPanel Spacing="4">
+                                <CheckBox Content="Anti-spam: wait while your last message is still visible" IsChecked="{Binding NewJobIsAntiSpam}" />
+                                <StackPanel IsVisible="{Binding NewJobIsAntiSpam}">
+                                    <TextBlock Text="Check last N messages" FontSize="11" Opacity="0.6" />
+                                    <NumericUpDown Value="{Binding NewJobAntiSpamCheckCount}" Minimum="1" Maximum="100" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#1e1e22" CornerRadius="6" Padding="10">
+                            <StackPanel Spacing="4">
+                                <CheckBox Content="Stop after a number of sends" IsChecked="{Binding NewJobIsLimited}" />
+                                <StackPanel IsVisible="{Binding NewJobIsLimited}">
+                                    <TextBlock Text="Send count limit" FontSize="11" Opacity="0.6" />
+                                    <NumericUpDown Value="{Binding NewJobLimitCount}" Minimum="1" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#1e1e22" CornerRadius="6" Padding="10">
+                            <StackPanel Spacing="4">
+                                <CheckBox Content="Auto-off at a specific date/time" IsChecked="{Binding NewJobIsAutoOff}" />
+                                <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsAutoOff}">
+                                    <CalendarDatePicker Grid.Column="0" SelectedDate="{Binding NewJobAutoOffDate}" Margin="0,0,4,0" />
+                                    <TimePicker Grid.Column="1" SelectedTime="{Binding NewJobAutoOffTime}" Margin="4,0,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#1e1e22" CornerRadius="6" Padding="10">
+                            <StackPanel Spacing="4">
+                                <CheckBox Content="Delayed start at a specific date/time" IsChecked="{Binding NewJobIsDelayedStart}" />
+                                <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsDelayedStart}">
+                                    <CalendarDatePicker Grid.Column="0" SelectedDate="{Binding NewJobDelayedStartDate}" Margin="0,0,4,0" />
+                                    <TimePicker Grid.Column="1" SelectedTime="{Binding NewJobDelayedStartTime}" Margin="4,0,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#1e1e22" CornerRadius="6" Padding="10">
+                            <StackPanel Spacing="4">
+                                <CheckBox Content="Only send during a daily time window" IsChecked="{Binding NewJobIsSchedule}" />
+                                <Grid ColumnDefinitions="*,*" IsVisible="{Binding NewJobIsSchedule}">
+                                    <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                        <TextBlock Text="From" FontSize="11" Opacity="0.6" />
+                                        <TimePicker SelectedTime="{Binding NewJobScheduleStart}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                        <TextBlock Text="To" FontSize="11" Opacity="0.6" />
+                                        <TimePicker SelectedTime="{Binding NewJobScheduleStop}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Background="#1e1e22" CornerRadius="6" Padding="10">
+                            <CheckBox Content="Delete the previous message before sending the next" IsChecked="{Binding NewJobDeleteAfterNext}" />
+                        </Border>
+                    </StackPanel>
+
+                    <Button Content="Create job" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
+                </StackPanel>
+            </ScrollViewer>
         </Border>
     </Grid>
 </UserControl>

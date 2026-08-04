@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.Data.Sqlite;
 
 namespace DiscordAutoposter.Data
@@ -52,6 +53,21 @@ namespace DiscordAutoposter.Data
                 AttachmentPaths TEXT NOT NULL DEFAULT ''
             )");
             EnsureColumn(connection, "MessageJobs", "AttachmentPaths", "TEXT NOT NULL DEFAULT ''");
+            EnsureColumn(connection, "MessageJobs", "IsRandomInterval", "INTEGER NOT NULL DEFAULT 0");
+            EnsureColumn(connection, "MessageJobs", "RandomIntervalFromSeconds", "INTEGER NOT NULL DEFAULT 60");
+            EnsureColumn(connection, "MessageJobs", "RandomIntervalToSeconds", "INTEGER NOT NULL DEFAULT 120");
+            EnsureColumn(connection, "MessageJobs", "IsAntiSpam", "INTEGER NOT NULL DEFAULT 0");
+            EnsureColumn(connection, "MessageJobs", "AntiSpamCheckCount", "INTEGER NOT NULL DEFAULT 10");
+            EnsureColumn(connection, "MessageJobs", "IsLimited", "INTEGER NOT NULL DEFAULT 0");
+            EnsureColumn(connection, "MessageJobs", "LimitCount", "INTEGER NOT NULL DEFAULT 10");
+            EnsureColumn(connection, "MessageJobs", "IsAutoOff", "INTEGER NOT NULL DEFAULT 0");
+            EnsureColumn(connection, "MessageJobs", "AutoOffAt", "TEXT NOT NULL DEFAULT ''");
+            EnsureColumn(connection, "MessageJobs", "IsDelayedStart", "INTEGER NOT NULL DEFAULT 0");
+            EnsureColumn(connection, "MessageJobs", "DelayedStartAt", "TEXT NOT NULL DEFAULT ''");
+            EnsureColumn(connection, "MessageJobs", "IsSchedule", "INTEGER NOT NULL DEFAULT 0");
+            EnsureColumn(connection, "MessageJobs", "ScheduleStart", "TEXT NOT NULL DEFAULT '00:00:00'");
+            EnsureColumn(connection, "MessageJobs", "ScheduleStop", "TEXT NOT NULL DEFAULT '00:00:00'");
+            EnsureColumn(connection, "MessageJobs", "DeleteAfterNext", "INTEGER NOT NULL DEFAULT 0");
 
             Exec(connection, @"CREATE TABLE IF NOT EXISTS SearchJobs (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -162,12 +178,20 @@ namespace DiscordAutoposter.Data
 
         // ---- Message jobs ----
 
+        public MessageJobRecord GetMessageJob(int id) => GetMessageJobs().FirstOrDefault(j => j.Id == id);
+
         public List<MessageJobRecord> GetMessageJobs()
         {
             var result = new List<MessageJobRecord>();
             using SqliteConnection connection = Open();
             using SqliteCommand command = connection.CreateCommand();
-            command.CommandText = "SELECT Id, Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content, IntervalSeconds, AutoStart, AttachmentPaths FROM MessageJobs";
+            command.CommandText = @"SELECT Id, Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content,
+                IntervalSeconds, AutoStart, AttachmentPaths,
+                IsRandomInterval, RandomIntervalFromSeconds, RandomIntervalToSeconds,
+                IsAntiSpam, AntiSpamCheckCount, IsLimited, LimitCount,
+                IsAutoOff, AutoOffAt, IsDelayedStart, DelayedStartAt,
+                IsSchedule, ScheduleStart, ScheduleStop, DeleteAfterNext
+                FROM MessageJobs";
             using SqliteDataReader reader = command.ExecuteReader();
             while (reader.Read())
             {
@@ -184,9 +208,37 @@ namespace DiscordAutoposter.Data
                     IntervalSeconds = reader.GetInt32(8),
                     AutoStart = reader.GetInt32(9) != 0,
                     AttachmentPaths = reader.IsDBNull(10) ? "" : reader.GetString(10),
+                    IsRandomInterval = reader.GetInt32(11) != 0,
+                    RandomIntervalFromSeconds = reader.GetInt32(12),
+                    RandomIntervalToSeconds = reader.GetInt32(13),
+                    IsAntiSpam = reader.GetInt32(14) != 0,
+                    AntiSpamCheckCount = reader.GetInt32(15),
+                    IsLimited = reader.GetInt32(16) != 0,
+                    LimitCount = reader.GetInt32(17),
+                    IsAutoOff = reader.GetInt32(18) != 0,
+                    AutoOffAt = ParseDateTime(reader, 19),
+                    IsDelayedStart = reader.GetInt32(20) != 0,
+                    DelayedStartAt = ParseDateTime(reader, 21),
+                    IsSchedule = reader.GetInt32(22) != 0,
+                    ScheduleStart = ParseTimeSpan(reader, 23),
+                    ScheduleStop = ParseTimeSpan(reader, 24),
+                    DeleteAfterNext = reader.GetInt32(25) != 0,
                 });
             }
             return result;
+        }
+
+        private static DateTime ParseDateTime(SqliteDataReader reader, int index)
+        {
+            string raw = reader.IsDBNull(index) ? "" : reader.GetString(index);
+            return DateTime.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out DateTime value) ? value : DateTime.Now;
+        }
+
+        private static TimeSpan ParseTimeSpan(SqliteDataReader reader, int index)
+        {
+            string raw = reader.IsDBNull(index) ? "" : reader.GetString(index);
+            return TimeSpan.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, out TimeSpan value) ? value : TimeSpan.Zero;
         }
 
         public int SaveMessageJob(MessageJobRecord job)
@@ -196,8 +248,16 @@ namespace DiscordAutoposter.Data
             if (job.Id == 0)
             {
                 command.CommandText = @"INSERT INTO MessageJobs
-                    (Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content, IntervalSeconds, AutoStart, AttachmentPaths)
-                    VALUES (@name, @accountId, @serverId, @serverName, @channelId, @channelName, @content, @interval, @autoStart, @attachments);
+                    (Name, AccountId, ServerId, ServerName, ChannelId, ChannelName, Content, IntervalSeconds, AutoStart, AttachmentPaths,
+                     IsRandomInterval, RandomIntervalFromSeconds, RandomIntervalToSeconds,
+                     IsAntiSpam, AntiSpamCheckCount, IsLimited, LimitCount,
+                     IsAutoOff, AutoOffAt, IsDelayedStart, DelayedStartAt,
+                     IsSchedule, ScheduleStart, ScheduleStop, DeleteAfterNext)
+                    VALUES (@name, @accountId, @serverId, @serverName, @channelId, @channelName, @content, @interval, @autoStart, @attachments,
+                     @isRandomInterval, @randomFrom, @randomTo,
+                     @isAntiSpam, @antiSpamCount, @isLimited, @limitCount,
+                     @isAutoOff, @autoOffAt, @isDelayedStart, @delayedStartAt,
+                     @isSchedule, @scheduleStart, @scheduleStop, @deleteAfterNext);
                     SELECT last_insert_rowid();";
             }
             else
@@ -205,7 +265,12 @@ namespace DiscordAutoposter.Data
                 command.CommandText = @"UPDATE MessageJobs SET
                     Name=@name, AccountId=@accountId, ServerId=@serverId, ServerName=@serverName,
                     ChannelId=@channelId, ChannelName=@channelName, Content=@content,
-                    IntervalSeconds=@interval, AutoStart=@autoStart, AttachmentPaths=@attachments WHERE Id=@id";
+                    IntervalSeconds=@interval, AutoStart=@autoStart, AttachmentPaths=@attachments,
+                    IsRandomInterval=@isRandomInterval, RandomIntervalFromSeconds=@randomFrom, RandomIntervalToSeconds=@randomTo,
+                    IsAntiSpam=@isAntiSpam, AntiSpamCheckCount=@antiSpamCount, IsLimited=@isLimited, LimitCount=@limitCount,
+                    IsAutoOff=@isAutoOff, AutoOffAt=@autoOffAt, IsDelayedStart=@isDelayedStart, DelayedStartAt=@delayedStartAt,
+                    IsSchedule=@isSchedule, ScheduleStart=@scheduleStart, ScheduleStop=@scheduleStop, DeleteAfterNext=@deleteAfterNext
+                    WHERE Id=@id";
                 command.Parameters.AddWithValue("@id", job.Id);
             }
             command.Parameters.AddWithValue("@name", job.Name ?? "");
@@ -218,6 +283,21 @@ namespace DiscordAutoposter.Data
             command.Parameters.AddWithValue("@interval", job.IntervalSeconds);
             command.Parameters.AddWithValue("@autoStart", job.AutoStart ? 1 : 0);
             command.Parameters.AddWithValue("@attachments", job.AttachmentPaths ?? "");
+            command.Parameters.AddWithValue("@isRandomInterval", job.IsRandomInterval ? 1 : 0);
+            command.Parameters.AddWithValue("@randomFrom", job.RandomIntervalFromSeconds);
+            command.Parameters.AddWithValue("@randomTo", job.RandomIntervalToSeconds);
+            command.Parameters.AddWithValue("@isAntiSpam", job.IsAntiSpam ? 1 : 0);
+            command.Parameters.AddWithValue("@antiSpamCount", job.AntiSpamCheckCount);
+            command.Parameters.AddWithValue("@isLimited", job.IsLimited ? 1 : 0);
+            command.Parameters.AddWithValue("@limitCount", job.LimitCount);
+            command.Parameters.AddWithValue("@isAutoOff", job.IsAutoOff ? 1 : 0);
+            command.Parameters.AddWithValue("@autoOffAt", job.AutoOffAt.ToString("o", System.Globalization.CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("@isDelayedStart", job.IsDelayedStart ? 1 : 0);
+            command.Parameters.AddWithValue("@delayedStartAt", job.DelayedStartAt.ToString("o", System.Globalization.CultureInfo.InvariantCulture));
+            command.Parameters.AddWithValue("@isSchedule", job.IsSchedule ? 1 : 0);
+            command.Parameters.AddWithValue("@scheduleStart", job.ScheduleStart.ToString());
+            command.Parameters.AddWithValue("@scheduleStop", job.ScheduleStop.ToString());
+            command.Parameters.AddWithValue("@deleteAfterNext", job.DeleteAfterNext ? 1 : 0);
 
             if (job.Id == 0)
             {

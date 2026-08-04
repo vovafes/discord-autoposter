@@ -22,7 +22,6 @@ namespace DiscordAutoposter.Data
         public string Content { get; set; }
         public int IntervalSeconds { get; set; } = 60;
         public bool AutoStart { get; set; }
-        public bool DeleteAfterNext { get; set; }
 
         // Absolute file paths to attach (images, etc.), separated by "|".
         public string AttachmentPaths { get; set; } = "";
@@ -31,6 +30,30 @@ namespace DiscordAutoposter.Data
             string.IsNullOrEmpty(AttachmentPaths)
                 ? Array.Empty<string>()
                 : AttachmentPaths.Split('|', StringSplitOptions.RemoveEmptyEntries);
+
+        // --- Scheduler options, ported from the original app's Messages table ---
+
+        public bool IsRandomInterval { get; set; }
+        public int RandomIntervalFromSeconds { get; set; } = 60;
+        public int RandomIntervalToSeconds { get; set; } = 120;
+
+        public bool IsAntiSpam { get; set; }
+        public int AntiSpamCheckCount { get; set; } = 10;
+
+        public bool IsLimited { get; set; }
+        public int LimitCount { get; set; } = 10;
+
+        public bool IsAutoOff { get; set; }
+        public DateTime AutoOffAt { get; set; } = DateTime.Now.AddHours(1);
+
+        public bool IsDelayedStart { get; set; }
+        public DateTime DelayedStartAt { get; set; } = DateTime.Now;
+
+        public bool IsSchedule { get; set; }
+        public TimeSpan ScheduleStart { get; set; } = TimeSpan.Zero;
+        public TimeSpan ScheduleStop { get; set; } = TimeSpan.Zero;
+
+        public bool DeleteAfterNext { get; set; }
     }
 
     public class SearchJobRecord
