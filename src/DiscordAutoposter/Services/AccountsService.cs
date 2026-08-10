@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using DiscordAutoposter.Data;
 using DiscordAutoposter.Discord;
@@ -64,8 +65,24 @@ namespace DiscordAutoposter.Services
             {
                 throw new System.Exception("Discord did not accept this token. Double-check that it was copied correctly and hasn't expired.");
             }
-            var record = new AccountRecord { Token = control.token, Name = control.fullUserName, UserId = control.userID };
-            record.Id = db.AddAccount(record.Token, record.Name, record.UserId);
+
+            // If this Discord user is already stored (e.g. the token was pasted
+            // again to refresh it), reuse the existing row instead of inserting
+            // a duplicate - a new row would get a new Id and orphan every
+            // autoposter/search job that already points at the old one.
+            AccountRecord record = db.GetAccounts().FirstOrDefault(a => a.UserId == control.userID);
+            if (record != null)
+            {
+                record.Token = control.token;
+                record.Name = control.fullUserName;
+                db.UpdateAccount(record);
+            }
+            else
+            {
+                record = new AccountRecord { Token = control.token, Name = control.fullUserName, UserId = control.userID };
+                record.Id = db.AddAccount(record.Token, record.Name, record.UserId);
+            }
+
             controls[record.Id] = control;
             return record;
         }

@@ -28,6 +28,7 @@ namespace DiscordAutoposter.Localization
                 ["accounts_checking_token"] = "Checking token with Discord...",
 
                 ["messages_new_job_title"] = "New autoposter job",
+                ["messages_edit_job_title"] = "Edit autoposter job",
                 ["messages_preview_your_account"] = "Your account",
                 ["messages_preview_placeholder"] = "Your message will appear here...",
                 ["messages_preview_today_at"] = "Today at 00:00",
@@ -41,6 +42,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_field_attachments"] = "Attachments (photos, files)",
                 ["messages_attach_button"] = "📎 Attach files...",
                 ["messages_create_button"] = "Create job",
+                ["messages_save_button"] = "Save changes",
+                ["messages_cancel_edit_button"] = "Cancel edit",
                 ["messages_advanced_show"] = "▼ Advanced options (delays, limits, schedule)",
                 ["messages_advanced_hide"] = "▲ Hide advanced options (delays, limits, schedule)",
                 ["messages_adv_random_interval"] = "Random interval instead of a fixed one",
@@ -58,6 +61,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_adv_delete_prev"] = "Delete the previous message before sending the next",
                 ["messages_status_pick_first"] = "Pick an account, a channel and enter a message first.",
                 ["messages_status_created"] = "Job created.",
+                ["messages_status_updated"] = "Job updated.",
+                ["messages_status_edit_account_missing"] = "This job's account no longer exists — pick one below to reconnect it.",
                 ["status_loading_servers"] = "Loading servers...",
                 ["status_no_servers"] = "This account has no servers.",
                 ["status_loading_channels"] = "Loading channels...",
@@ -66,6 +71,7 @@ namespace DiscordAutoposter.Localization
 
                 ["job_start"] = "Start",
                 ["job_stop"] = "Stop",
+                ["job_edit"] = "Edit",
                 ["job_delete"] = "Delete",
 
                 ["search_new_job_title"] = "New search job",
@@ -114,6 +120,7 @@ namespace DiscordAutoposter.Localization
                 ["accounts_checking_token"] = "Проверка токена через Discord...",
 
                 ["messages_new_job_title"] = "Новая задача рассылки",
+                ["messages_edit_job_title"] = "Редактирование задачи рассылки",
                 ["messages_preview_your_account"] = "Ваш аккаунт",
                 ["messages_preview_placeholder"] = "Здесь появится ваше сообщение...",
                 ["messages_preview_today_at"] = "Сегодня в 00:00",
@@ -127,6 +134,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_field_attachments"] = "Вложения (фото, файлы)",
                 ["messages_attach_button"] = "📎 Прикрепить файлы...",
                 ["messages_create_button"] = "Создать задачу",
+                ["messages_save_button"] = "Сохранить изменения",
+                ["messages_cancel_edit_button"] = "Отменить редактирование",
                 ["messages_advanced_show"] = "▼ Дополнительные настройки (задержки, лимиты, расписание)",
                 ["messages_advanced_hide"] = "▲ Скрыть дополнительные настройки",
                 ["messages_adv_random_interval"] = "Случайный интервал вместо фиксированного",
@@ -144,6 +153,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_adv_delete_prev"] = "Удалять предыдущее сообщение перед отправкой следующего",
                 ["messages_status_pick_first"] = "Сначала выберите аккаунт, канал и введите текст сообщения.",
                 ["messages_status_created"] = "Задача создана.",
+                ["messages_status_updated"] = "Задача обновлена.",
+                ["messages_status_edit_account_missing"] = "Аккаунт этой задачи больше не существует — выберите другой ниже, чтобы переподключить её.",
                 ["status_loading_servers"] = "Загрузка серверов...",
                 ["status_no_servers"] = "У этого аккаунта нет серверов.",
                 ["status_loading_channels"] = "Загрузка каналов...",
@@ -152,6 +163,7 @@ namespace DiscordAutoposter.Localization
 
                 ["job_start"] = "Старт",
                 ["job_stop"] = "Стоп",
+                ["job_edit"] = "Изменить",
                 ["job_delete"] = "Удалить",
 
                 ["search_new_job_title"] = "Новая задача поиска",
@@ -200,6 +212,7 @@ namespace DiscordAutoposter.Localization
                 ["accounts_checking_token"] = "Перевірка токена через Discord...",
 
                 ["messages_new_job_title"] = "Нове завдання розсилки",
+                ["messages_edit_job_title"] = "Редагування завдання розсилки",
                 ["messages_preview_your_account"] = "Ваш акаунт",
                 ["messages_preview_placeholder"] = "Тут з'явиться ваше повідомлення...",
                 ["messages_preview_today_at"] = "Сьогодні о 00:00",
@@ -213,6 +226,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_field_attachments"] = "Вкладення (фото, файли)",
                 ["messages_attach_button"] = "📎 Прикріпити файли...",
                 ["messages_create_button"] = "Створити завдання",
+                ["messages_save_button"] = "Зберегти зміни",
+                ["messages_cancel_edit_button"] = "Скасувати редагування",
                 ["messages_advanced_show"] = "▼ Додаткові налаштування (затримки, ліміти, розклад)",
                 ["messages_advanced_hide"] = "▲ Сховати додаткові налаштування",
                 ["messages_adv_random_interval"] = "Випадковий інтервал замість фіксованого",
@@ -230,6 +245,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_adv_delete_prev"] = "Видаляти попереднє повідомлення перед надсиланням наступного",
                 ["messages_status_pick_first"] = "Спершу оберіть акаунт, канал і введіть текст повідомлення.",
                 ["messages_status_created"] = "Завдання створено.",
+                ["messages_status_updated"] = "Завдання оновлено.",
+                ["messages_status_edit_account_missing"] = "Акаунт цього завдання більше не існує — оберіть інший нижче, щоб перепідключити його.",
                 ["status_loading_servers"] = "Завантаження серверів...",
                 ["status_no_servers"] = "У цього акаунту немає серверів.",
                 ["status_loading_channels"] = "Завантаження каналів...",
@@ -238,6 +255,7 @@ namespace DiscordAutoposter.Localization
 
                 ["job_start"] = "Старт",
                 ["job_stop"] = "Стоп",
+                ["job_edit"] = "Змінити",
                 ["job_delete"] = "Видалити",
 
                 ["search_new_job_title"] = "Нове завдання пошуку",
@@ -286,6 +304,7 @@ namespace DiscordAutoposter.Localization
                 ["accounts_checking_token"] = "Sprawdzanie tokenu w Discordzie...",
 
                 ["messages_new_job_title"] = "Nowe zadanie autopostowania",
+                ["messages_edit_job_title"] = "Edycja zadania autopostowania",
                 ["messages_preview_your_account"] = "Twoje konto",
                 ["messages_preview_placeholder"] = "Tutaj pojawi się Twoja wiadomość...",
                 ["messages_preview_today_at"] = "Dziś o 00:00",
@@ -299,6 +318,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_field_attachments"] = "Załączniki (zdjęcia, pliki)",
                 ["messages_attach_button"] = "📎 Załącz pliki...",
                 ["messages_create_button"] = "Utwórz zadanie",
+                ["messages_save_button"] = "Zapisz zmiany",
+                ["messages_cancel_edit_button"] = "Anuluj edycję",
                 ["messages_advanced_show"] = "▼ Opcje zaawansowane (opóźnienia, limity, harmonogram)",
                 ["messages_advanced_hide"] = "▲ Ukryj opcje zaawansowane",
                 ["messages_adv_random_interval"] = "Losowy interwał zamiast stałego",
@@ -316,6 +337,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_adv_delete_prev"] = "Usuń poprzednią wiadomość przed wysłaniem kolejnej",
                 ["messages_status_pick_first"] = "Najpierw wybierz konto, kanał i wpisz treść wiadomości.",
                 ["messages_status_created"] = "Zadanie utworzone.",
+                ["messages_status_updated"] = "Zadanie zaktualizowane.",
+                ["messages_status_edit_account_missing"] = "Konto tego zadania już nie istnieje — wybierz inne poniżej, aby je ponownie połączyć.",
                 ["status_loading_servers"] = "Wczytywanie serwerów...",
                 ["status_no_servers"] = "To konto nie ma serwerów.",
                 ["status_loading_channels"] = "Wczytywanie kanałów...",
@@ -324,6 +347,7 @@ namespace DiscordAutoposter.Localization
 
                 ["job_start"] = "Start",
                 ["job_stop"] = "Stop",
+                ["job_edit"] = "Edytuj",
                 ["job_delete"] = "Usuń",
 
                 ["search_new_job_title"] = "Nowe zadanie wyszukiwania",
@@ -372,6 +396,7 @@ namespace DiscordAutoposter.Localization
                 ["accounts_checking_token"] = "Token wird bei Discord geprüft...",
 
                 ["messages_new_job_title"] = "Neuer Autoposter-Auftrag",
+                ["messages_edit_job_title"] = "Autoposter-Auftrag bearbeiten",
                 ["messages_preview_your_account"] = "Ihr Konto",
                 ["messages_preview_placeholder"] = "Ihre Nachricht wird hier angezeigt...",
                 ["messages_preview_today_at"] = "Heute um 00:00",
@@ -385,6 +410,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_field_attachments"] = "Anhänge (Fotos, Dateien)",
                 ["messages_attach_button"] = "📎 Dateien anhängen...",
                 ["messages_create_button"] = "Auftrag erstellen",
+                ["messages_save_button"] = "Änderungen speichern",
+                ["messages_cancel_edit_button"] = "Bearbeitung abbrechen",
                 ["messages_advanced_show"] = "▼ Erweiterte Optionen (Verzögerungen, Limits, Zeitplan)",
                 ["messages_advanced_hide"] = "▲ Erweiterte Optionen ausblenden",
                 ["messages_adv_random_interval"] = "Zufälliges Intervall statt festem",
@@ -402,6 +429,8 @@ namespace DiscordAutoposter.Localization
                 ["messages_adv_delete_prev"] = "Vorherige Nachricht vor dem Senden der nächsten löschen",
                 ["messages_status_pick_first"] = "Wählen Sie zuerst ein Konto, einen Kanal und geben Sie eine Nachricht ein.",
                 ["messages_status_created"] = "Auftrag erstellt.",
+                ["messages_status_updated"] = "Auftrag aktualisiert.",
+                ["messages_status_edit_account_missing"] = "Das Konto dieses Auftrags existiert nicht mehr — wählen Sie unten eines aus, um ihn neu zu verbinden.",
                 ["status_loading_servers"] = "Server werden geladen...",
                 ["status_no_servers"] = "Dieses Konto hat keine Server.",
                 ["status_loading_channels"] = "Kanäle werden geladen...",
@@ -410,6 +439,7 @@ namespace DiscordAutoposter.Localization
 
                 ["job_start"] = "Start",
                 ["job_stop"] = "Stopp",
+                ["job_edit"] = "Bearbeiten",
                 ["job_delete"] = "Löschen",
 
                 ["search_new_job_title"] = "Neuer Suchauftrag",

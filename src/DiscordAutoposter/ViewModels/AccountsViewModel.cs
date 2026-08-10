@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -76,7 +77,9 @@ namespace DiscordAutoposter.ViewModels
             try
             {
                 AccountRecord record = await accountsService.AddAsync(NewToken.Trim());
-                Accounts.Add(new AccountItemViewModel(record));
+                AccountItemViewModel existing = Accounts.FirstOrDefault(a => a.Id == record.Id);
+                if (existing != null) existing.Refresh();
+                else Accounts.Add(new AccountItemViewModel(record));
                 NewToken = "";
                 StatusMessage = string.Format(LocalizationManager.Get("accounts_added"), record.Name);
             }

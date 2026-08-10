@@ -11,18 +11,20 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:MessageJobItemViewModel">
                         <Border Background="#232327" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
-                            <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
                                 <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding Name}" FontWeight="SemiBold" />
                                 <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding Destination}" FontSize="12" Opacity="0.7" />
-                                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding IntervalDisplay}" FontSize="12" Opacity="0.7" Margin="8,0" HorizontalAlignment="Right" />
-                                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding AttachmentText}"
+                                <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding IntervalDisplay}" FontSize="12" Opacity="0.7" Margin="8,0" HorizontalAlignment="Right" />
+                                <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4" Text="{Binding AttachmentText}"
                                            IsVisible="{Binding HasAttachments}" FontSize="11" Opacity="0.6" HorizontalAlignment="Right" Margin="0,2,0,0" />
-                                <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Text="{Binding LastLog}" FontSize="11" Opacity="0.5" Margin="0,4,0,0" TextWrapping="Wrap" />
+                                <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="4" Text="{Binding LastLog}" FontSize="11" Opacity="0.5" Margin="0,4,0,0" TextWrapping="Wrap" />
 
                                 <Button Grid.Row="0" Grid.Column="1"
                                         Content="{Binding IsRunning, Converter={x:Static vm:BoolToStartStopConverter.Instance}}"
                                         Command="{Binding $parent[UserControl].DataContext.ToggleJobCommand}" CommandParameter="{Binding}" />
-                                <Button Grid.Row="0" Grid.Column="2" Content="{DynamicResource job_delete}" Margin="8,0,0,0"
+                                <Button Grid.Row="0" Grid.Column="2" Content="{DynamicResource job_edit}" Margin="8,0,0,0"
+                                        Command="{Binding $parent[UserControl].DataContext.EditJobCommand}" CommandParameter="{Binding}" />
+                                <Button Grid.Row="0" Grid.Column="3" Content="{DynamicResource job_delete}" Margin="8,0,0,0"
                                         Command="{Binding $parent[UserControl].DataContext.DeleteJobCommand}" CommandParameter="{Binding}" />
                             </Grid>
                         </Border>
@@ -34,7 +36,7 @@
         <Border Grid.Column="1" Background="#232327" CornerRadius="8" Padding="14">
             <ScrollViewer>
                 <StackPanel Spacing="8">
-                    <TextBlock Text="{DynamicResource messages_new_job_title}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding FormTitle}" FontWeight="SemiBold" />
 
                     <!-- Discord-style message preview -->
                     <Border Background="#313338" CornerRadius="6" Padding="12">
@@ -180,7 +182,9 @@
                         </Border>
                     </StackPanel>
 
-                    <Button Content="{DynamicResource messages_create_button}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
+                    <Button Content="{Binding SaveButtonText}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Command="{Binding CreateJobCommand}" Margin="0,8,0,0" />
+                    <Button Content="{DynamicResource messages_cancel_edit_button}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                            Command="{Binding CancelEditCommand}" IsVisible="{Binding IsEditingJob}" Margin="0,4,0,0" />
                     <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="12" Opacity="0.7" />
                 </StackPanel>
             </ScrollViewer>

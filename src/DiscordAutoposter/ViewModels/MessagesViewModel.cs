@@ -38,6 +38,19 @@ namespace DiscordAutoposter.ViewModels
                 OnPropertyChanged(nameof(AttachmentText));
             };
         }
+
+        // Called after Record's fields are mutated in place by an edit, since
+        // the bound properties above all read straight through to Record.
+        public void Refresh()
+        {
+            OnPropertyChanged(nameof(Name));
+            OnPropertyChanged(nameof(Destination));
+            OnPropertyChanged(nameof(IntervalSeconds));
+            OnPropertyChanged(nameof(IntervalDisplay));
+            OnPropertyChanged(nameof(AttachmentCount));
+            OnPropertyChanged(nameof(HasAttachments));
+            OnPropertyChanged(nameof(AttachmentText));
+        }
     }
 
     public partial class MessagesViewModel : ViewModelBase
@@ -134,6 +147,18 @@ namespace DiscordAutoposter.ViewModels
         [ObservableProperty]
         private string statusMessage = "";
 
+        [ObservableProperty]
+        private int editingJobId;
+
+        public bool IsEditingJob => EditingJobId != 0;
+        public string FormTitle => IsEditingJob ? LocalizationManager.Get("messages_edit_job_title") : LocalizationManager.Get("messages_new_job_title");
+        public string SaveButtonText => IsEditingJob ? LocalizationManager.Get("messages_save_button") : LocalizationManager.Get("messages_create_button");
+
+        // Set while EditJobAsync is populating Account/Server/Channel from a
+        // job's saved record, so the usual OnSelectedXChanged handlers below
+        // don't also kick off their own (redundant, racy) network reloads.
+        private bool suppressSelectionHandlers;
+
         public MessagesViewModel(AppDatabase db, AccountsService accountsService, JobRunnerService jobs, ObservableCollection<AccountItemViewModel> accounts)
         {
             this.db = db;
@@ -158,6 +183,8 @@ namespace DiscordAutoposter.ViewModels
             {
                 OnPropertyChanged(nameof(PreviewAccountName));
                 OnPropertyChanged(nameof(PreviewContent));
+                OnPropertyChanged(nameof(FormTitle));
+                OnPropertyChanged(nameof(SaveButtonText));
             };
         }
 
@@ -172,8 +199,16 @@ namespace DiscordAutoposter.ViewModels
 
         partial void OnNewJobContentChanged(string value) => OnPropertyChanged(nameof(PreviewContent));
 
+        partial void OnEditingJobIdChanged(int value)
+        {
+            OnPropertyChanged(nameof(IsEditingJob));
+            OnPropertyChanged(nameof(FormTitle));
+            OnPropertyChanged(nameof(SaveButtonText));
+        }
+
         async partial void OnSelectedAccountChanged(AccountItemViewModel value)
         {
+            if (suppressSelectionHandlers) return;
             OnPropertyChanged(nameof(PreviewAccountName));
             Servers.Clear();
             Channels.Clear();
@@ -191,6 +226,7 @@ namespace DiscordAutoposter.ViewModels
 
         async partial void OnSelectedServerChanged(Server value)
         {
+            if (suppressSelectionHandlers) return;
             Channels.Clear();
             if (value == null || SelectedAccount == null) return;
 
@@ -214,6 +250,42 @@ namespace DiscordAutoposter.ViewModels
             StatusMessage = "";
         }
 
+        private void ApplyFormTo(MessageJobRecord record)
+        {
+            record.Name = string.IsNullOrWhiteSpace(NewJobName) ? $"#{SelectedChannel.ChannelName}" : NewJobName;
+            record.AccountId = SelectedAccount.Id;
+            record.ServerId = SelectedChannel.ServerId;
+            record.ServerName = SelectedChannel.ServerName;
+            record.ChannelId = SelectedChannel.ChannelId;
+            record.ChannelName = SelectedChannel.ChannelName;
+            record.Content = NewJobContent;
+            record.IntervalSeconds = NewJobIntervalSeconds <= 0 ? 60 : NewJobIntervalSeconds;
+            record.AttachmentPaths = string.Join("|", NewJobAttachments);
+            record.IsRandomInterval = NewJobIsRandomInterval;
+            record.RandomIntervalFromSeconds = NewJobRandomIntervalFromSeconds;
+            record.RandomIntervalToSeconds = NewJobRandomIntervalToSeconds;
+            record.IsAntiSpam = NewJobIsAntiSpam;
+            record.AntiSpamCheckCount = NewJobAntiSpamCheckCount;
+            record.IsLimited = NewJobIsLimited;
+            record.LimitCount = NewJobLimitCount;
+            record.IsAutoOff = NewJobIsAutoOff;
+            record.AutoOffAt = (NewJobAutoOffDate ?? System.DateTimeOffset.Now).Date + (NewJobAutoOffTime ?? System.TimeSpan.Zero);
+            record.IsDelayedStart = NewJobIsDelayedStart;
+            record.DelayedStartAt = (NewJobDelayedStartDate ?? System.DateTimeOffset.Now).Date + (NewJobDelayedStartTime ?? System.TimeSpan.Zero);
+            record.IsSchedule = NewJobIsSchedule;
+            record.ScheduleStart = NewJobScheduleStart ?? System.TimeSpan.Zero;
+            record.ScheduleStop = NewJobScheduleStop ?? System.TimeSpan.Zero;
+            record.DeleteAfterNext = NewJobDeleteAfterNext;
+        }
+
+        private void ResetForm()
+        {
+            EditingJobId = 0;
+            NewJobName = "";
+            NewJobContent = "";
+            NewJobAttachments.Clear();
+        }
+
         [RelayCommand]
         private void CreateJob()
         {
@@ -223,40 +295,134 @@ namespace DiscordAutoposter.ViewModels
                 return;
             }
 
-            var record = new MessageJobRecord
+            if (EditingJobId != 0)
             {
-                Name = string.IsNullOrWhiteSpace(NewJobName) ? $"#{SelectedChannel.ChannelName}" : NewJobName,
-                AccountId = SelectedAccount.Id,
-                ServerId = SelectedChannel.ServerId,
-                ServerName = SelectedChannel.ServerName,
-                ChannelId = SelectedChannel.ChannelId,
-                ChannelName = SelectedChannel.ChannelName,
-                Content = NewJobContent,
-                IntervalSeconds = NewJobIntervalSeconds <= 0 ? 60 : NewJobIntervalSeconds,
-                AttachmentPaths = string.Join("|", NewJobAttachments),
-                IsRandomInterval = NewJobIsRandomInterval,
-                RandomIntervalFromSeconds = NewJobRandomIntervalFromSeconds,
-                RandomIntervalToSeconds = NewJobRandomIntervalToSeconds,
-                IsAntiSpam = NewJobIsAntiSpam,
-                AntiSpamCheckCount = NewJobAntiSpamCheckCount,
-                IsLimited = NewJobIsLimited,
-                LimitCount = NewJobLimitCount,
-                IsAutoOff = NewJobIsAutoOff,
-                AutoOffAt = (NewJobAutoOffDate ?? System.DateTimeOffset.Now).Date + (NewJobAutoOffTime ?? System.TimeSpan.Zero),
-                IsDelayedStart = NewJobIsDelayedStart,
-                DelayedStartAt = (NewJobDelayedStartDate ?? System.DateTimeOffset.Now).Date + (NewJobDelayedStartTime ?? System.TimeSpan.Zero),
-                IsSchedule = NewJobIsSchedule,
-                ScheduleStart = NewJobScheduleStart ?? System.TimeSpan.Zero,
-                ScheduleStop = NewJobScheduleStop ?? System.TimeSpan.Zero,
-                DeleteAfterNext = NewJobDeleteAfterNext,
-            };
+                MessageJobItemViewModel existing = Jobs.FirstOrDefault(j => j.Record.Id == EditingJobId);
+                if (existing == null)
+                {
+                    ResetForm();
+                    return;
+                }
+
+                ApplyFormTo(existing.Record);
+                db.SaveMessageJob(existing.Record);
+                existing.Refresh();
+
+                ResetForm();
+                StatusMessage = LocalizationManager.Get("messages_status_updated");
+                return;
+            }
+
+            var record = new MessageJobRecord();
+            ApplyFormTo(record);
             db.SaveMessageJob(record);
             Jobs.Add(new MessageJobItemViewModel(record));
 
-            NewJobName = "";
-            NewJobContent = "";
-            NewJobAttachments.Clear();
+            ResetForm();
             StatusMessage = LocalizationManager.Get("messages_status_created");
+        }
+
+        [RelayCommand]
+        private void CancelEdit()
+        {
+            ResetForm();
+            StatusMessage = "";
+        }
+
+        [RelayCommand]
+        private async Task EditJob(MessageJobItemViewModel job)
+        {
+            if (job == null) return;
+            MessageJobRecord record = job.Record;
+
+            EditingJobId = record.Id;
+            NewJobName = record.Name;
+            NewJobContent = record.Content;
+            NewJobIntervalSeconds = record.IntervalSeconds;
+            NewJobIsRandomInterval = record.IsRandomInterval;
+            NewJobRandomIntervalFromSeconds = record.RandomIntervalFromSeconds;
+            NewJobRandomIntervalToSeconds = record.RandomIntervalToSeconds;
+            NewJobIsAntiSpam = record.IsAntiSpam;
+            NewJobAntiSpamCheckCount = record.AntiSpamCheckCount;
+            NewJobIsLimited = record.IsLimited;
+            NewJobLimitCount = record.LimitCount;
+            NewJobIsAutoOff = record.IsAutoOff;
+            NewJobAutoOffDate = record.AutoOffAt;
+            NewJobAutoOffTime = record.AutoOffAt.TimeOfDay;
+            NewJobIsDelayedStart = record.IsDelayedStart;
+            NewJobDelayedStartDate = record.DelayedStartAt;
+            NewJobDelayedStartTime = record.DelayedStartAt.TimeOfDay;
+            NewJobIsSchedule = record.IsSchedule;
+            NewJobScheduleStart = record.ScheduleStart;
+            NewJobScheduleStop = record.ScheduleStop;
+            NewJobDeleteAfterNext = record.DeleteAfterNext;
+            if (record.IsAutoOff || record.IsDelayedStart || record.IsRandomInterval || record.IsAntiSpam ||
+                record.IsLimited || record.IsSchedule || record.DeleteAfterNext)
+            {
+                ShowAdvancedOptions = true;
+            }
+
+            NewJobAttachments.Clear();
+            foreach (string path in record.GetAttachmentPathsArray())
+            {
+                NewJobAttachments.Add(path);
+            }
+
+            suppressSelectionHandlers = true;
+            try
+            {
+                AccountItemViewModel account = Accounts.FirstOrDefault(a => a.Id == record.AccountId);
+                SelectedAccount = account;
+                OnPropertyChanged(nameof(PreviewAccountName));
+                Servers.Clear();
+                Channels.Clear();
+                SelectedServer = null;
+                SelectedChannel = null;
+
+                if (account == null)
+                {
+                    StatusMessage = LocalizationManager.Get("messages_status_edit_account_missing");
+                    return;
+                }
+
+                await accountsService.EnsureServersLoadedAsync(account.Id);
+                DiscordControl control = accountsService.Get(account.Id);
+                if (control != null)
+                {
+                    foreach (Server server in control.Servers) Servers.Add(server);
+                }
+
+                Server matchedServer = Servers.FirstOrDefault(s => s.ID == record.ServerId);
+                SelectedServer = matchedServer;
+                if (matchedServer == null)
+                {
+                    StatusMessage = "";
+                    return;
+                }
+
+                int index = Servers.IndexOf(matchedServer);
+                await accountsService.EnsureChannelsLoadedAsync(account.Id, index);
+                foreach (Category category in matchedServer.Categories)
+                {
+                    foreach (Channel channel in category.Channels)
+                    {
+                        Channels.Add(new ChannelOption
+                        {
+                            ServerId = matchedServer.ID,
+                            ServerName = matchedServer.Name,
+                            ChannelId = channel.ID,
+                            ChannelName = channel.Name,
+                            CategoryName = category.Name,
+                        });
+                    }
+                }
+                SelectedChannel = Channels.FirstOrDefault(c => c.ChannelId == record.ChannelId);
+                StatusMessage = "";
+            }
+            finally
+            {
+                suppressSelectionHandlers = false;
+            }
         }
 
         [RelayCommand]
@@ -297,6 +463,7 @@ namespace DiscordAutoposter.ViewModels
             jobs.StopMessageJob(job.Record.Id);
             db.DeleteMessageJob(job.Record.Id);
             Jobs.Remove(job);
+            if (EditingJobId == job.Record.Id) ResetForm();
         }
     }
 }
