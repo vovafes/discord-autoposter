@@ -19,10 +19,27 @@
             <Setter Property="HorizontalContentAlignment" Value="Left" />
             <Setter Property="Padding" Value="12,10" />
             <Setter Property="Margin" Value="0,2" />
+            <Setter Property="CornerRadius" Value="8" />
             <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#c7c7d1" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <BrushTransition Property="Background" Duration="0:0:0.12" />
+                </Transitions>
+            </Setter>
         </Style>
         <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
-            <Setter Property="Background" Value="#2a2a35" />
+            <Setter Property="Background" Value="#26262f" />
+        </Style>
+        <Style Selector="Button.nav.active">
+            <Setter Property="Background" Value="#2d1f47" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+        <Style Selector="Button.nav.active /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2d1f47" />
+        </Style>
+        <Style Selector="Button.nav.active materialIcons|MaterialIcon">
+            <Setter Property="Foreground" Value="#b388ff" />
         </Style>
     </Window.Styles>
 
@@ -30,7 +47,7 @@
         <Border Grid.Column="0" Background="#17171c">
             <DockPanel Margin="10">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="8,10,8,22">
-                    <materialIcons:MaterialIcon Kind="Forum" Width="28" Height="28" Foreground="#7289DA" />
+                    <Image Source="/Assets/app-icon.png" Width="32" Height="32" />
                     <StackPanel>
                         <TextBlock Text="Discord Autoposter" FontSize="16" FontWeight="Bold" />
                         <TextBlock Text="{Binding VersionText}" FontSize="11" Opacity="0.55" />
@@ -38,31 +55,31 @@
                 </StackPanel>
 
                 <StackPanel>
-                    <Button Classes="nav" Command="{Binding ShowAccountsCommand}">
+                    <Button Classes="nav" Classes.active="{Binding IsAccountsPage}" Command="{Binding ShowAccountsCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="AccountMultiple" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
                             <TextBlock Text="{DynamicResource nav_accounts}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Classes="nav" Command="{Binding ShowMessagesCommand}">
+                    <Button Classes="nav" Classes.active="{Binding IsMessagesPage}" Command="{Binding ShowMessagesCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="SendVariant" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
                             <TextBlock Text="{DynamicResource nav_autoposter}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Classes="nav" Command="{Binding ShowSearchCommand}">
+                    <Button Classes="nav" Classes.active="{Binding IsSearchPage}" Command="{Binding ShowSearchCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="MagnifyScan" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
                             <TextBlock Text="{DynamicResource nav_search}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Classes="nav" Command="{Binding ShowLogsCommand}">
+                    <Button Classes="nav" Classes.active="{Binding IsLogsPage}" Command="{Binding ShowLogsCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="TextBoxMultipleOutline" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
                             <TextBlock Text="{DynamicResource nav_logs}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Classes="nav" Command="{Binding ShowSettingsCommand}">
+                    <Button Classes="nav" Classes.active="{Binding IsSettingsPage}" Command="{Binding ShowSettingsCommand}">
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <materialIcons:MaterialIcon Kind="Cogs" Width="{StaticResource NavIconSize}" Height="{StaticResource NavIconSize}" />
                             <TextBlock Text="{DynamicResource nav_settings}" VerticalAlignment="Center" />

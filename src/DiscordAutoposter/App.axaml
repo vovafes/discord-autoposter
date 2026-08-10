@@ -10,7 +10,23 @@
     </Application.DataTemplates>
 
     <Application.Styles>
-        <themes:MaterialTheme BaseTheme="Dark" PrimaryColor="Indigo" SecondaryColor="DeepPurple" />
+        <themes:MaterialTheme BaseTheme="Dark" PrimaryColor="DeepPurple" SecondaryColor="Cyan" />
+
+        <!--
+            Avalonia's ComboBoxItem does not honor HorizontalContentAlignment="Stretch"
+            from its parent ComboBox (https://github.com/AvaloniaUI/Avalonia/issues/5718),
+            so dropdown item content stays centered while the closed box is left-aligned -
+            forcing it here keeps the open dropdown visually aligned with the closed control.
+        -->
+        <Style Selector="ComboBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="MaxDropDownHeight" Value="360" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
     </Application.Styles>
 
     <TrayIcon.Icons>

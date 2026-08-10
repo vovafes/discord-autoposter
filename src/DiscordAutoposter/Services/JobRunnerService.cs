@@ -144,6 +144,7 @@ namespace DiscordAutoposter.Services
 
                     if (current.IsAntiSpam)
                     {
+                        bool loggedWaiting = false;
                         bool ownMessageStillVisible;
                         do
                         {
@@ -152,7 +153,11 @@ namespace DiscordAutoposter.Services
                             if (recent.StatusCode < 300 && recent.Answer.Contains(control.userID))
                             {
                                 ownMessageStillVisible = true;
-                                Log(false, job.Id, LocalizationManager.Get("log_antispam_waiting"));
+                                if (!loggedWaiting)
+                                {
+                                    Log(false, job.Id, LocalizationManager.Get("log_antispam_waiting"));
+                                    loggedWaiting = true;
+                                }
                                 await Task.Delay(TimeSpan.FromSeconds(100), token);
                             }
                         }

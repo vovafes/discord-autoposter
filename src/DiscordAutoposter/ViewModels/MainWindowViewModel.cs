@@ -29,6 +29,21 @@ namespace DiscordAutoposter.ViewModels
         [ObservableProperty]
         private string currentPageName = "Accounts";
 
+        [ObservableProperty]
+        private bool isAccountsPage = true;
+
+        [ObservableProperty]
+        private bool isMessagesPage;
+
+        [ObservableProperty]
+        private bool isSearchPage;
+
+        [ObservableProperty]
+        private bool isLogsPage;
+
+        [ObservableProperty]
+        private bool isSettingsPage;
+
         public MainWindowViewModel()
         {
             db = new AppDatabase();
@@ -68,19 +83,28 @@ namespace DiscordAutoposter.ViewModels
         }
 
         [RelayCommand]
-        private void ShowAccounts() { CurrentPage = Accounts; currentPageKey = "nav_accounts"; RefreshPageName(); }
+        private void ShowAccounts() { CurrentPage = Accounts; currentPageKey = "nav_accounts"; RefreshPageName(); SetActivePage(isAccounts: true); }
 
         [RelayCommand]
-        private void ShowMessages() { CurrentPage = Messages; currentPageKey = "nav_autoposter"; RefreshPageName(); }
+        private void ShowMessages() { CurrentPage = Messages; currentPageKey = "nav_autoposter"; RefreshPageName(); SetActivePage(isMessages: true); }
 
         [RelayCommand]
-        private void ShowSearch() { CurrentPage = Search; currentPageKey = "nav_search"; RefreshPageName(); }
+        private void ShowSearch() { CurrentPage = Search; currentPageKey = "nav_search"; RefreshPageName(); SetActivePage(isSearch: true); }
 
         [RelayCommand]
-        private void ShowLogs() { CurrentPage = Logs; currentPageKey = "nav_logs"; RefreshPageName(); }
+        private void ShowLogs() { CurrentPage = Logs; currentPageKey = "nav_logs"; RefreshPageName(); SetActivePage(isLogs: true); }
 
         [RelayCommand]
-        private void ShowSettings() { CurrentPage = Settings; currentPageKey = "nav_settings"; RefreshPageName(); }
+        private void ShowSettings() { CurrentPage = Settings; currentPageKey = "nav_settings"; RefreshPageName(); SetActivePage(isSettings: true); }
+
+        private void SetActivePage(bool isAccounts = false, bool isMessages = false, bool isSearch = false, bool isLogs = false, bool isSettings = false)
+        {
+            IsAccountsPage = isAccounts;
+            IsMessagesPage = isMessages;
+            IsSearchPage = isSearch;
+            IsLogsPage = isLogs;
+            IsSettingsPage = isSettings;
+        }
 
         public void Shutdown()
         {
