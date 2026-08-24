@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscordAutoposter.Data;
@@ -83,6 +84,13 @@ namespace DiscordAutoposter.ViewModels
         public string PreviewAccountName => string.IsNullOrEmpty(SelectedAccount?.Name)
             ? LocalizationManager.Get("messages_preview_your_account")
             : SelectedAccount.Name;
+
+        [ObservableProperty]
+        private Bitmap previewAccountAvatar;
+
+        public bool HasPreviewAccountAvatar => PreviewAccountAvatar != null;
+
+        partial void OnPreviewAccountAvatarChanged(Bitmap value) => OnPropertyChanged(nameof(HasPreviewAccountAvatar));
         public string PreviewContent => string.IsNullOrEmpty(NewJobContent)
             ? LocalizationManager.Get("messages_preview_placeholder")
             : NewJobContent;
@@ -210,6 +218,7 @@ namespace DiscordAutoposter.ViewModels
         {
             if (suppressSelectionHandlers) return;
             OnPropertyChanged(nameof(PreviewAccountName));
+            PreviewAccountAvatar = null;
             Servers.Clear();
             Channels.Clear();
             if (value == null) return;
@@ -220,6 +229,7 @@ namespace DiscordAutoposter.ViewModels
             if (control != null)
             {
                 foreach (Server server in control.Servers) Servers.Add(server);
+                PreviewAccountAvatar = await AvatarLoader.LoadAsync(control.userID, control.avatar);
             }
             StatusMessage = Servers.Count == 0 ? LocalizationManager.Get("status_no_servers") : "";
         }
@@ -374,6 +384,7 @@ namespace DiscordAutoposter.ViewModels
                 AccountItemViewModel account = Accounts.FirstOrDefault(a => a.Id == record.AccountId);
                 SelectedAccount = account;
                 OnPropertyChanged(nameof(PreviewAccountName));
+                PreviewAccountAvatar = null;
                 Servers.Clear();
                 Channels.Clear();
                 SelectedServer = null;
@@ -390,6 +401,7 @@ namespace DiscordAutoposter.ViewModels
                 if (control != null)
                 {
                     foreach (Server server in control.Servers) Servers.Add(server);
+                    PreviewAccountAvatar = await AvatarLoader.LoadAsync(control.userID, control.avatar);
                 }
 
                 Server matchedServer = Servers.FirstOrDefault(s => s.ID == record.ServerId);

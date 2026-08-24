@@ -6,7 +6,7 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/app-icon.ico"
         Title="Discord Autoposter"
-        Width="1150" Height="700"
+        Width="1260" Height="740"
         MinWidth="860" MinHeight="540">
 
     <Window.Resources>

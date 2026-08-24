@@ -10,12 +10,16 @@
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:AccountItemViewModel">
                         <Border Background="#232327" CornerRadius="8" Padding="14,10" Margin="0,0,0,8">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <StackPanel Grid.Column="0">
+                            <Grid ColumnDefinitions="Auto,*,Auto">
+                                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="16" Background="#5865F2"
+                                        ClipToBounds="True" Margin="0,0,10,0">
+                                    <Image Source="{Binding Avatar}" Width="32" Height="32" Stretch="UniformToFill" />
+                                </Border>
+                                <StackPanel Grid.Column="1">
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding Token}" FontSize="11" Opacity="0.5" />
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="{DynamicResource accounts_remove}"
+                                <Button Grid.Column="2" Content="{DynamicResource accounts_remove}"
                                         Command="{Binding $parent[UserControl].DataContext.RemoveAccountCommand}"
                                         CommandParameter="{Binding}" />
                             </Grid>
@@ -36,6 +40,11 @@
                     <TextBox Grid.Column="0" Watermark="{DynamicResource accounts_token_watermark}" PasswordChar="•" Text="{Binding NewToken}" />
                     <Button Grid.Column="1" Content="{DynamicResource accounts_add_button}" Margin="8,0,0,0" Command="{Binding AddAccountCommand}" IsEnabled="{Binding !IsBusy}" />
                 </Grid>
+                <Button Content="{DynamicResource accounts_browser_login_button}"
+                        HorizontalAlignment="Left"
+                        Command="{Binding OpenBrowserLoginCommand}" />
+                <TextBlock Text="{DynamicResource accounts_browser_login_hint}"
+                           TextWrapping="Wrap" FontSize="11" Opacity="0.6" />
             </StackPanel>
         </Border>
     </Grid>

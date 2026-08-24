@@ -5,7 +5,7 @@
              x:Class="DiscordAutoposter.Views.MessagesView"
              x:DataType="vm:MessagesViewModel">
 
-    <Grid ColumnDefinitions="*,380">
+    <Grid ColumnDefinitions="*,460">
         <ScrollViewer Grid.Column="0" Margin="0,0,16,0">
             <ItemsControl ItemsSource="{Binding Jobs}">
                 <ItemsControl.ItemTemplate>
@@ -41,8 +41,14 @@
                     <!-- Discord-style message preview -->
                     <Border Background="#313338" CornerRadius="6" Padding="12">
                         <StackPanel Orientation="Horizontal" Spacing="10">
-                            <Border Width="36" Height="36" CornerRadius="18" Background="#5865F2" VerticalAlignment="Top">
-                                <materialIcons:MaterialIcon Kind="Robot" Width="20" Height="20" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Border Width="36" Height="36" CornerRadius="18" Background="#5865F2" VerticalAlignment="Top" ClipToBounds="True">
+                                <Panel>
+                                    <materialIcons:MaterialIcon Kind="Robot" Width="20" Height="20" Foreground="White"
+                                                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                 IsVisible="{Binding !HasPreviewAccountAvatar}" />
+                                    <Image Source="{Binding PreviewAccountAvatar}" Width="36" Height="36" Stretch="UniformToFill"
+                                           IsVisible="{Binding HasPreviewAccountAvatar}" />
+                                </Panel>
                             </Border>
                             <StackPanel Spacing="2" MaxWidth="240">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -72,10 +78,12 @@
                     <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberBinding="{Binding Name}" />
 
                     <TextBlock Text="{DynamicResource field_server}" FontSize="12" Opacity="0.7" />
-                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" DisplayMemberBinding="{Binding Name}" />
+                    <AutoCompleteBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}"
+                                      ValueMemberBinding="{Binding Name}" FilterMode="Contains" MinimumPrefixLength="0" />
 
                     <TextBlock Text="{DynamicResource field_channel}" FontSize="12" Opacity="0.7" />
-                    <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberBinding="{Binding DisplayName}" />
+                    <AutoCompleteBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}"
+                                      ValueMemberBinding="{Binding DisplayName}" FilterMode="Contains" MinimumPrefixLength="0" />
 
                     <TextBlock Text="{DynamicResource field_job_name}" FontSize="12" Opacity="0.7" />
                     <TextBox Text="{Binding NewJobName}" Watermark="{DynamicResource job_name_watermark}" />

@@ -44,10 +44,12 @@
                 <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Accounts}" SelectedItem="{Binding SelectedAccount}" DisplayMemberBinding="{Binding Name}" />
 
                 <TextBlock Text="{DynamicResource field_server}" FontSize="12" Opacity="0.7" />
-                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" DisplayMemberBinding="{Binding Name}" />
+                <AutoCompleteBox HorizontalAlignment="Stretch" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}"
+                                  ValueMemberBinding="{Binding Name}" FilterMode="Contains" MinimumPrefixLength="0" />
 
                 <TextBlock Text="{DynamicResource field_channel}" FontSize="12" Opacity="0.7" />
-                <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}" DisplayMemberBinding="{Binding DisplayName}" />
+                <AutoCompleteBox HorizontalAlignment="Stretch" ItemsSource="{Binding Channels}" SelectedItem="{Binding SelectedChannel}"
+                                  ValueMemberBinding="{Binding DisplayName}" FilterMode="Contains" MinimumPrefixLength="0" />
 
                 <TextBlock Text="{DynamicResource field_job_name}" FontSize="12" Opacity="0.7" />
                 <TextBox Text="{Binding NewJobName}" />

@@ -26,6 +26,8 @@ namespace DiscordAutoposter.Localization
                 ["accounts_loading"] = "Loading accounts...",
                 ["accounts_added"] = "Added account: {0}",
                 ["accounts_checking_token"] = "Checking token with Discord...",
+                ["accounts_browser_login_button"] = "🌐 Log in via browser",
+                ["accounts_browser_login_hint"] = "Opens discord.com in your browser — log in there any way you like (including a QR code from Discord's own page), then open DevTools (Ctrl+Shift+I) → Network tab, refresh, filter by \"/api\", pick any request and copy the \"authorization\" header — that's your token. Paste it above.",
 
                 ["messages_new_job_title"] = "New autoposter job",
                 ["messages_edit_job_title"] = "Edit autoposter job",
@@ -118,6 +120,8 @@ namespace DiscordAutoposter.Localization
                 ["accounts_loading"] = "Загрузка аккаунтов...",
                 ["accounts_added"] = "Аккаунт добавлен: {0}",
                 ["accounts_checking_token"] = "Проверка токена через Discord...",
+                ["accounts_browser_login_button"] = "🌐 Войти через браузер",
+                ["accounts_browser_login_hint"] = "Откроется discord.com в браузере — войдите там любым способом (в том числе по QR-коду со страницы самого Discord), затем откройте DevTools (Ctrl+Shift+I) → вкладку Network, обновите страницу, введите в фильтре «/api», откройте любой запрос и скопируйте значение заголовка «authorization» — это и есть токен. Вставьте его выше.",
 
                 ["messages_new_job_title"] = "Новая задача рассылки",
                 ["messages_edit_job_title"] = "Редактирование задачи рассылки",
@@ -210,6 +214,8 @@ namespace DiscordAutoposter.Localization
                 ["accounts_loading"] = "Завантаження акаунтів...",
                 ["accounts_added"] = "Акаунт додано: {0}",
                 ["accounts_checking_token"] = "Перевірка токена через Discord...",
+                ["accounts_browser_login_button"] = "🌐 Увійти через браузер",
+                ["accounts_browser_login_hint"] = "Відкриється discord.com у браузері — увійдіть там будь-яким способом (зокрема по QR-коду зі сторінки самого Discord), потім відкрийте DevTools (Ctrl+Shift+I) → вкладку Network, оновіть сторінку, введіть у фільтрі «/api», відкрийте будь-який запит і скопіюйте значення заголовка «authorization» — це і є токен. Вставте його вище.",
 
                 ["messages_new_job_title"] = "Нове завдання розсилки",
                 ["messages_edit_job_title"] = "Редагування завдання розсилки",
@@ -302,6 +308,8 @@ namespace DiscordAutoposter.Localization
                 ["accounts_loading"] = "Wczytywanie kont...",
                 ["accounts_added"] = "Dodano konto: {0}",
                 ["accounts_checking_token"] = "Sprawdzanie tokenu w Discordzie...",
+                ["accounts_browser_login_button"] = "🌐 Zaloguj się przez przeglądarkę",
+                ["accounts_browser_login_hint"] = "Otworzy się discord.com w przeglądarce — zaloguj się tam w dowolny sposób (także kodem QR ze strony samego Discorda), następnie otwórz DevTools (Ctrl+Shift+I) → kartę Network, odśwież stronę, wpisz w filtrze „/api”, otwórz dowolne żądanie i skopiuj wartość nagłówka „authorization” — to jest Twój token. Wklej go powyżej.",
 
                 ["messages_new_job_title"] = "Nowe zadanie autopostowania",
                 ["messages_edit_job_title"] = "Edycja zadania autopostowania",
@@ -394,6 +402,8 @@ namespace DiscordAutoposter.Localization
                 ["accounts_loading"] = "Konten werden geladen...",
                 ["accounts_added"] = "Konto hinzugefügt: {0}",
                 ["accounts_checking_token"] = "Token wird bei Discord geprüft...",
+                ["accounts_browser_login_button"] = "🌐 Über den Browser anmelden",
+                ["accounts_browser_login_hint"] = "Öffnet discord.com in Ihrem Browser — melden Sie sich dort auf beliebige Weise an (auch per QR-Code von Discords eigener Seite), öffnen Sie dann DevTools (Strg+Umschalt+I) → Tab Network, aktualisieren Sie die Seite, filtern Sie nach „/api“, öffnen Sie eine beliebige Anfrage und kopieren Sie den Wert des „authorization“-Headers — das ist Ihr Token. Fügen Sie ihn oben ein.",
 
                 ["messages_new_job_title"] = "Neuer Autoposter-Auftrag",
                 ["messages_edit_job_title"] = "Autoposter-Auftrag bearbeiten",
